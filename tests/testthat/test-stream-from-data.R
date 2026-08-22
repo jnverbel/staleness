@@ -389,3 +389,43 @@ test_that("partial sample sizes and allowed dependence survive construction", {
   expect_equal(missing$verdict, "not_applicable")
   expect_match(missing$reason, "finite")
 })
+
+test_that("tabular and manual streams have identical downstream behavior", {
+  d <- data.frame(
+    yi = log(c(.95, .90, .84, .80, .75, .72)),
+    vi = c(.08, .07, .06, .05, .04, .03),
+    year = 2000:2005,
+    id = paste0("S", 1:6)
+  )
+  tabular <- stream_from_data(
+    d, yi = "yi", vi = "vi", date = "year", study_id = "id",
+    measure = "RR", method = "FE"
+  )
+  manual <- evidence_stream(
+    metafor::rma(d$yi, d$vi, measure = "RR", method = "FE"),
+    date = d$year, study_id = d$id
+  )
+
+  methods <- c("rcma", "ottawa", "barrowman")
+  tabular_check <- check_currency(snapshot_at(tabular, 2002),
+                                  window_between(tabular, 2002, 2005),
+                                  methods = methods)
+  manual_check <- check_currency(snapshot_at(manual, 2002),
+                                 window_between(manual, 2002, 2005),
+                                 methods = methods)
+  expect_equal(as.data.frame(tabular_check), as.data.frame(manual_check))
+  check_fields <- c("beta", "se", "pval", "tau2", "k", "measure",
+                    "method", "test")
+  expect_equal(tabular_check$prev[check_fields], manual_check$prev[check_fields],
+               tolerance = 1e-12)
+  expect_equal(tabular_check$updated[check_fields],
+               manual_check$updated[check_fields], tolerance = 1e-12)
+  expect_equal(tabular_check[c("disagreement", "i2")],
+               manual_check[c("disagreement", "i2")], tolerance = 1e-12)
+  expect_equal(
+    backtest(tabular, cuts = 2002:2004, methods = methods,
+             horizon = 1, window = 1)$results,
+    backtest(manual, cuts = 2002:2004, methods = methods,
+             horizon = 1, window = 1)$results
+  )
+})
