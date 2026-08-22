@@ -46,6 +46,14 @@ decimal_year <- function(x) {
   )
 }
 
+numeric_analytic_values <- function(x) {
+  if (is.numeric(x)) {
+    return(as.numeric(x))
+  }
+
+  rep(NA_real_, length(x))
+}
+
 is_column_selector <- function(x) {
   is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
 }
@@ -175,7 +183,7 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 
   if (length(errors) == 0L) {
     yi_values <- data[[yi]]
-    yi_numeric <- suppressWarnings(as.numeric(yi_values))
+    yi_numeric <- numeric_analytic_values(yi_values)
     yi_bad <- which(!is.finite(yi_numeric))
     if (length(yi_bad) > 0L) {
       add_error(paste0(yi, "_non_finite"), "yi", yi_bad,
@@ -184,7 +192,7 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 
     uncertainty_name <- if (!is.null(vi)) "vi" else "sei"
     uncertainty_values <- data[[columns[[uncertainty_name]]]]
-    uncertainty_numeric <- suppressWarnings(as.numeric(uncertainty_values))
+    uncertainty_numeric <- numeric_analytic_values(uncertainty_values)
     uncertainty_bad <- which(!is.finite(uncertainty_numeric) |
                                uncertainty_numeric <= 0)
     if (length(uncertainty_bad) > 0L) {

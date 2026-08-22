@@ -208,3 +208,50 @@ test_that("dependence requires an explicit opt-in and remains visible", {
   expect_true(any(vapply(allowed$warnings, `[[`, "", "code") ==
                     "dependence_allowed"))
 })
+
+test_that("analytic columns reject factors and non-numeric values", {
+  cases <- list(
+    list(column = "effect", route = "vi", value = factor(c("1", "2", "3", "4")),
+         code = "effect_non_finite"),
+    list(column = "effect", route = "vi", value = c("a", "b", "c", "d"),
+         code = "effect_non_finite"),
+    list(column = "variance", route = "vi", value = factor(c("1", "2", "3", "4")),
+         code = "variance_non_positive"),
+    list(column = "variance", route = "vi", value = c("a", "b", "c", "d"),
+         code = "variance_non_positive"),
+    list(column = "standard_error", route = "sei",
+         value = factor(c("1", "2", "3", "4")), code = "sei_non_positive"),
+    list(column = "standard_error", route = "sei",
+         value = c("a", "b", "c", "d"), code = "sei_non_positive")
+  )
+
+  for (case in cases) {
+    d <- stream_table()
+    d[[case$column]] <- case$value
+    args <- list(
+      data = d, yi = "effect", date = "published", study_id = "trial",
+      measure = "RR"
+    )
+    args[[case$route]] <- case$column
+    x <- do.call(validate_stream_data, args)
+
+    expect_false(x$valid, info = paste(case$column, class(case$value)[1L]))
+    expect_true(case$code %in% vapply(x$errors, `[[`, "", "code"),
+                info = paste(case$column, class(case$value)[1L]))
+  }
+})
+
+test_that("sei values are squared in the private normalized payload", {
+  d <- stream_table()
+  d$standard_error <- c(0.1, 0.2, 0.3, 0.4)
+
+  x <- staleness:::validate_and_normalize_stream_data(
+    d, yi = "effect", sei = "standard_error", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+
+  expect_true(x$valid)
+  expect_equal(x$normalized$vi, c(0.01, 0.04, 0.09, 0.16))
+  expect_equal(x$transformations$uncertainty,
+               list(source = "sei", rule = "vi = sei^2"))
+})
