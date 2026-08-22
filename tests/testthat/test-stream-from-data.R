@@ -26,7 +26,60 @@ test_that("validate_stream_data returns a compact structured diagnostic", {
   expect_equal(x$summary$rows_received, 4L)
   expect_equal(x$summary$rows_used, 4L)
   expect_equal(x$summary$measure, "RR")
+  expect_equal(x$summary$outcome, "mortality")
+  expect_equal(x$summary$ni_available, 4L)
+  expect_false(x$summary$dependent)
   expect_false(any(vapply(x, identical, logical(1), d)))
+})
+
+test_that("diagnostic summaries report outcome and sample-size availability", {
+  d <- stream_table()
+  absent <- validate_stream_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  d$n[2] <- NA_real_
+  partial <- validate_stream_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", ni = "n",
+    outcome_id = "outcome"
+  )
+  d$variance[3] <- 0
+  invalid <- validate_stream_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", ni = "n",
+    outcome_id = "outcome"
+  )
+
+  expected_names <- c("rows_received", "rows_used", "measure", "outcome",
+                      "ni_available", "dependent")
+  expect_named(absent$summary, expected_names)
+  expect_null(absent$summary$outcome)
+  expect_equal(absent$summary$ni_available, 0L)
+  expect_named(partial$summary, expected_names)
+  expect_equal(partial$summary$outcome, "mortality")
+  expect_equal(partial$summary$ni_available, 3L)
+  expect_named(invalid$summary, expected_names)
+  expect_equal(invalid$summary$outcome, "mortality")
+  expect_equal(invalid$summary$ni_available, 3L)
+  expect_equal(invalid$summary$rows_used, 0L)
+})
+
+test_that("unsupported measures are structured validation errors", {
+  x <- validate_stream_data(
+    stream_table(), yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "not-a-measure", ni = "n",
+    outcome_id = "outcome"
+  )
+
+  expect_false(x$valid)
+  issue <- x$errors[[match(
+    "measure_unsupported", vapply(x$errors, `[[`, "", "code")
+  )]]
+  expect_equal(issue$field, "measure")
+  expect_equal(x$summary$outcome, "mortality")
+  expect_equal(x$summary$ni_available, 4L)
+  expect_equal(x$summary$rows_used, 0L)
 })
 
 test_that("structural mistakes are returned as coded diagnostics", {
@@ -124,6 +177,9 @@ test_that("required analytic values are checked by row without dropping", {
   effect_issue <- x$errors[[match("effect_non_finite", codes)]]
   expect_equal(effect_issue$rows, c(2L, 4L))
   expect_equal(effect_issue$count, 2L)
+  expect_equal(effect_issue$field, "effect")
+  variance_issue <- x$errors[[match("variance_non_positive", codes)]]
+  expect_equal(variance_issue$field, "variance")
   expect_equal(x$summary$rows_used, 0L)
 })
 
@@ -166,6 +222,25 @@ test_that("Date and strict ISO input become leap-aware decimal years", {
                "decimal year using elapsed days / days in calendar year")
   expect_equal(iso_diag$transformations$date$rule,
                date_diag$transformations$date$rule)
+
+  date_values <- staleness:::validate_and_normalize_stream_data(
+    transform(stream_table(),
+              published = as.Date(c("2020-01-01", "2020-07-02",
+                                    "2020-12-31", "2021-01-01"))),
+    yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )$normalized$date
+  iso_values <- staleness:::validate_and_normalize_stream_data(
+    transform(stream_table(),
+              published = c("2020-01-01", "2020-07-02",
+                            "2020-12-31", "2021-01-01")),
+    yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )$normalized$date
+  expect_equal(date_values,
+               c(2020, 2020 + 183 / 366, 2020 + 365 / 366, 2021))
+  expect_equal(iso_values, date_values)
+  expect_true(all(diff(date_values) > 0))
 })
 
 test_that("ambiguous and impossible character dates are rejected", {
@@ -212,17 +287,19 @@ test_that("dependence requires an explicit opt-in and remains visible", {
 test_that("analytic columns reject factors and non-numeric values", {
   cases <- list(
     list(column = "effect", route = "vi", value = factor(c("1", "2", "3", "4")),
-         code = "effect_non_finite"),
+         code = "effect_not_numeric"),
     list(column = "effect", route = "vi", value = c("a", "b", "c", "d"),
-         code = "effect_non_finite"),
+         code = "effect_not_numeric"),
     list(column = "variance", route = "vi", value = factor(c("1", "2", "3", "4")),
-         code = "variance_non_positive"),
+         code = "variance_not_numeric"),
     list(column = "variance", route = "vi", value = c("a", "b", "c", "d"),
-         code = "variance_non_positive"),
+         code = "variance_not_numeric"),
     list(column = "standard_error", route = "sei",
-         value = factor(c("1", "2", "3", "4")), code = "sei_non_positive"),
+         value = factor(c("1", "2", "3", "4")),
+         code = "standard_error_not_numeric"),
     list(column = "standard_error", route = "sei",
-         value = c("a", "b", "c", "d"), code = "sei_non_positive")
+         value = c("a", "b", "c", "d"),
+         code = "standard_error_not_numeric")
   )
 
   for (case in cases) {
@@ -238,6 +315,74 @@ test_that("analytic columns reject factors and non-numeric values", {
     expect_false(x$valid, info = paste(case$column, class(case$value)[1L]))
     expect_true(case$code %in% vapply(x$errors, `[[`, "", "code"),
                 info = paste(case$column, class(case$value)[1L]))
+  }
+})
+
+test_that("analytic inputs must be one-dimensional numeric row vectors", {
+  matrix_cases <- list(
+    list(column = "effect", route = "vi", code = "effect_not_numeric"),
+    list(column = "variance", route = "vi", code = "variance_not_numeric"),
+    list(column = "standard_error", route = "sei",
+         code = "standard_error_not_numeric"),
+    list(column = "n", route = "ni", code = "ni_not_numeric")
+  )
+
+  for (case in matrix_cases) {
+    d <- stream_table()
+    d[[case$column]] <- I(matrix(rep(seq_len(nrow(d)), 2L), nrow = nrow(d)))
+    args <- list(
+      data = d, yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR"
+    )
+    if (identical(case$route, "sei")) {
+      args$vi <- NULL
+      args$sei <- case$column
+    } else if (identical(case$route, "ni")) {
+      args$ni <- case$column
+    } else {
+      args[[case$route]] <- case$column
+    }
+
+    err <- expect_error(do.call(stream_from_data, args),
+                        class = "stream_data_error")
+    expect_true(case$code %in%
+                  vapply(err$diagnostic$errors, `[[`, "", "code"),
+                info = case$column)
+  }
+})
+
+test_that("sample sizes are never coerced from factor or character", {
+  for (value in list(factor(c("120", "150", "180", "210")),
+                     c("120", "150", "180", "210"))) {
+    d <- stream_table()
+    d$n <- value
+    err <- expect_error(
+      stream_from_data(
+        d, yi = "effect", vi = "variance", date = "published",
+        study_id = "trial", measure = "RR", ni = "n"
+      ),
+      class = "stream_data_error"
+    )
+    expect_true("ni_not_numeric" %in%
+                  vapply(err$diagnostic$errors, `[[`, "", "code"))
+  }
+})
+
+test_that("squaring standard errors cannot create invalid variances", {
+  for (bad_se in c(1e200, 1e-200)) {
+    d <- stream_table()
+    d$standard_error <- rep(bad_se, nrow(d))
+    err <- expect_error(
+      stream_from_data(
+        d, yi = "effect", sei = "standard_error", date = "published",
+        study_id = "trial", measure = "RR"
+      ),
+      class = "stream_data_error"
+    )
+    expect_true(any(vapply(err$diagnostic$errors, `[[`, "", "code") %in%
+                      c("variance_non_finite", "variance_non_positive")))
+    expect_equal(err$diagnostic$errors[[length(err$diagnostic$errors)]]$field,
+                 "standard_error")
   }
 })
 
@@ -292,22 +437,38 @@ test_that("sei and vi routes create equivalent streams", {
   expect_equal(by_se$vi, by_vi$vi, tolerance = 1e-15)
 })
 
-test_that("tabular provenance records every transformation without source data", {
+test_that("tabular provenance pins the complete required schema", {
   d <- stream_table()
-  d$published <- as.Date(sprintf("%d-07-01", 2018:2021))
-  s <- stream_from_data(
-    d, yi = "effect", vi = "variance", date = "published",
+  d$standard_error <- sqrt(d$variance)
+  d$n[3] <- NA_real_
+  d$trial[2] <- d$trial[1]
+  expect_warning(s <- stream_from_data(
+    d, yi = "effect", sei = "standard_error", date = "published",
     study_id = "trial", measure = "RR", ni = "n",
-    outcome_id = "outcome", method = "FE"
-  )
+    outcome_id = "outcome", method = "FE", allow_dependence = TRUE
+  ), "allow_dependence = TRUE")
   p <- s$provenance$tabular
+  expect_named(
+    p,
+    c("constructor", "columns", "measure", "outcome", "date",
+      "uncertainty", "method", "test", "rows_received", "rows_used",
+      "ni_available", "dependence_detected", "allow_dependence", "call")
+  )
+  expect_named(p$columns,
+               c("yi", "vi", "sei", "date", "study_id", "ni", "outcome_id"))
   expect_equal(p$columns$yi, "effect")
   expect_equal(p$measure, "RR")
   expect_equal(p$outcome, "mortality")
-  expect_equal(p$date$original_class, "Date")
-  expect_equal(p$uncertainty$source, "vi")
+  expect_equal(p$date$original_class, "integer")
+  expect_equal(p$date$rule, "identity (numeric years)")
+  expect_equal(p$uncertainty,
+               list(source = "sei", rule = "vi = sei^2"))
   expect_equal(p$rows_received, p$rows_used)
   expect_equal(p$rows_used, 4L)
+  expect_equal(p$ni_available, 3L)
+  expect_true(p$dependence_detected)
+  expect_true(p$allow_dependence)
+  expect_identical(p$call[[1L]], quote(stream_from_data))
   expect_false(any(vapply(p, identical, logical(1), d)))
 })
 
@@ -352,12 +513,45 @@ test_that("constructor diagnostics bound rows and validate fitting arguments", {
   expect_equal(test_error$diagnostic$errors[[1]]$field, "test")
 })
 
+test_that("unsupported fitting options fail as structured diagnostics before fitting", {
+  method_error <- expect_error(
+    stream_from_data(
+      stream_table(), yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR", method = "not-a-method"
+    ),
+    class = "stream_data_error"
+  )
+  test_error <- expect_error(
+    stream_from_data(
+      stream_table(), yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR", test = "not-a-test"
+    ),
+    class = "stream_data_error"
+  )
+
+  expect_equal(method_error$diagnostic$errors[[1]]$code,
+               "method_unsupported")
+  expect_equal(test_error$diagnostic$errors[[1]]$code,
+               "test_unsupported")
+  expect_equal(method_error$diagnostic$summary$rows_used, 0L)
+  expect_equal(test_error$diagnostic$summary$rows_used, 0L)
+})
+
 test_that("fitting errors retain their metafor text with constructor context", {
-  expect_error(
-    stream_from_data(stream_table(), yi = "effect", vi = "variance",
-                     date = "published", study_id = "trial", measure = "RR",
-                     method = "not-a-method"),
-    "stream_from_data\\(\\)"
+  d <- stream_table()
+  d$effect <- c(1e308, -1e308, 1e308, -1e308)
+  direct <- expect_error(
+    metafor::rma(yi = d$effect, vi = d$variance, measure = "RR",
+                 method = "REML", test = "z")
+  )
+  wrapped <- expect_error(
+    stream_from_data(d, yi = "effect", vi = "variance",
+                     date = "published", study_id = "trial", measure = "RR")
+  )
+  expect_match(conditionMessage(wrapped), "^stream_from_data\\(\\): ")
+  expect_identical(
+    sub("^stream_from_data\\(\\): ", "", conditionMessage(wrapped)),
+    conditionMessage(direct)
   )
 })
 
@@ -428,4 +622,27 @@ test_that("tabular and manual streams have identical downstream behavior", {
     backtest(manual, cuts = 2002:2004, methods = methods,
              horizon = 1, window = 1)$results
   )
+})
+
+test_that("default backtest horizon and window are route-equivalent", {
+  d <- data.frame(
+    yi = seq(-0.30, 0.40, length.out = 15),
+    vi = seq(0.08, 0.02, length.out = 15),
+    year = 2000:2014,
+    id = paste0("S", seq_len(15))
+  )
+  tabular <- stream_from_data(
+    d, yi = "yi", vi = "vi", date = "year", study_id = "id",
+    measure = "RR", method = "FE"
+  )
+  manual <- evidence_stream(
+    metafor::rma(d$yi, d$vi, measure = "RR", method = "FE"),
+    date = d$year, study_id = d$id
+  )
+
+  tabular_bt <- backtest(tabular, methods = c("rcma", "ottawa"))
+  manual_bt <- backtest(manual, methods = c("rcma", "ottawa"))
+  expect_equal(tabular_bt$horizon, 5)
+  expect_equal(tabular_bt$window, 3)
+  expect_equal(tabular_bt$results, manual_bt$results)
 })

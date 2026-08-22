@@ -22,19 +22,32 @@ stream_from_data(
 \arguments{
 \item{data}{A data frame containing one effect estimate per row.}
 
-\item{yi, date, study_id}{Single character strings naming the effect,
-publication-time, and study-identifier columns.}
+\item{yi, study_id}{Single character strings naming the effect and
+study-identifier columns.}
 
 \item{vi, sei}{Exactly one single character string naming a variance or
-standard-error column.}
+standard-error column. The selected effect and uncertainty columns must
+be one-dimensional numeric vectors with exactly one value per data row.}
 
-\item{measure}{A single effect-measure label accepted by \code{\link[metafor:rma]{metafor::rma()}}.}
+\item{date}{A single character string naming a column of numeric years,
+\code{Date} values, or strict ISO \code{YYYY-MM-DD} text.}
 
-\item{ni}{Optional single character string naming sample sizes.}
+\item{measure}{A single effect-measure label accepted by \code{\link[metafor:rma]{metafor::rma()}}.
+Values in \code{yi} must already be effect estimates on that declared
+metafor analysis scale; effect-size calculation is out of scope.}
+
+\item{ni}{Optional single character string naming a numeric sample-size
+vector. Missing values are retained; observed values must be finite and
+strictly positive.}
 
 \item{outcome_id}{Optional single character string naming the outcome.}
 
-\item{method, test}{Single non-empty strings passed to \code{\link[metafor:rma]{metafor::rma()}}.}
+\item{method, test}{Single supported strings passed to \code{\link[metafor:rma]{metafor::rma()}}.
+Supported methods are \code{FE}, \code{EE}, \code{CE}, \code{HS}, \code{HSk}, \code{HE}, \code{CO}, \code{VC},
+\code{DL}, \code{DLIT}, \code{SJ}, \code{SJIT}, \code{PM}, \code{MP}, \code{PMM}, \code{ML}, \code{REML}, and \code{EB}.
+\code{GENQ} and \code{GENQM} are excluded because they require custom weights, which
+this no-\code{...} constructor does not accept. Supported tests are \code{z}, \code{t},
+\code{knha}, \code{hksj}, and \code{adhoc} (case-insensitive, as in \code{metafor}).}
 
 \item{allow_dependence}{Whether repeated study identifiers are accepted.}
 }
@@ -46,6 +59,13 @@ provenance.
 Validates and normalizes a table containing one effect estimate per row,
 fits a meta-analysis with \code{\link[metafor:rma]{metafor::rma()}}, and returns an
 \code{\link[=evidence_stream]{evidence_stream()}} with an auditable tabular provenance record.
+}
+\details{
+Validation uses the diagnostic contract documented by
+\code{\link[=validate_stream_data]{validate_stream_data()}}. Invalid input raises a \code{stream_data_error} that
+carries the complete diagnostic and no model is fitted. Numeric dates are
+retained as years; \code{Date} and strict ISO text use the same leap-aware
+decimal-year conversion described there.
 }
 \examples{
 dat <- data.frame(

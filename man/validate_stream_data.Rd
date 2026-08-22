@@ -20,27 +20,50 @@ validate_stream_data(
 \arguments{
 \item{data}{A data frame containing one effect estimate per row.}
 
-\item{yi, date, study_id}{Single character strings naming the effect,
-publication-time, and study-identifier columns.}
+\item{yi, study_id}{Single character strings naming the effect and
+study-identifier columns.}
 
 \item{vi, sei}{Exactly one single character string naming a variance or
-standard-error column.}
+standard-error column. The selected effect and uncertainty columns must
+be one-dimensional numeric vectors with exactly one value per data row.}
 
-\item{measure}{A single effect-measure label accepted by \code{\link[metafor:rma]{metafor::rma()}}.}
+\item{date}{A single character string naming a column of numeric years,
+\code{Date} values, or strict ISO \code{YYYY-MM-DD} text.}
 
-\item{ni}{Optional single character string naming sample sizes.}
+\item{measure}{A single effect-measure label accepted by \code{\link[metafor:rma]{metafor::rma()}}.
+Values in \code{yi} must already be effect estimates on that declared
+metafor analysis scale; this function does not calculate or transform
+effect sizes from arm-level data.}
+
+\item{ni}{Optional single character string naming a numeric sample-size
+vector. Missing values are retained; observed values must be finite and
+strictly positive.}
 
 \item{outcome_id}{Optional single character string naming the outcome.}
 
 \item{allow_dependence}{Whether repeated study identifiers are accepted.}
 }
 \value{
-A \code{stream_data_diagnostic} with \code{valid}, structured \code{errors} and
-\code{warnings}, resolved \code{columns}, planned \code{transformations}, and \code{summary}.
+A \code{stream_data_diagnostic}. Its \code{errors} and \code{warnings} are lists of
+issues with stable semantic \code{code}, the actual source column in \code{field}
+for row issues (or the argument name for structural issues), all
+affected one-based \code{rows}, total \code{count}, \code{level}, and \code{message}; rendered
+condition messages show at most the first ten rows. \code{columns} records the
+selector mapping and \code{transformations} records uncertainty/date rules.
+\code{summary} always contains \code{rows_received}, \code{rows_used}, \code{measure},
+\code{outcome}, \code{ni_available} (the count of non-missing values when the
+selected sample-size column is a valid numeric row vector, otherwise
+zero), and \code{dependent}, including for invalid input.
 }
 \description{
 Checks the complete tabular contract used by \code{\link[=stream_from_data]{stream_from_data()}} without
 fitting a model. Invalid rows are reported and are never removed or repaired.
+}
+\details{
+Numeric dates are already years and are retained. \code{Date} and strict
+ISO \code{YYYY-MM-DD} text are converted to decimal years using elapsed days
+divided by the actual number of days in that calendar year. Ambiguous or
+impossible text dates, date-times, and mixed representations are invalid.
 }
 \examples{
 dat <- data.frame(

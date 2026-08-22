@@ -53,31 +53,37 @@ dates_to_decimal_year <- function(x) {
   year + as.numeric(x - start) / as.numeric(next_start - start)
 }
 
-decimal_year <- function(x) {
-  if (is.numeric(x)) {
-    return(list(
-      value = as.numeric(x),
-      rule = "identity (numeric years)"
-    ))
-  }
-
-  list(
-    value = dates_to_decimal_year(x),
-    rule = "decimal year using elapsed days / days in calendar year"
-  )
-}
-
-numeric_analytic_values <- function(x) {
-  if (is.numeric(x)) {
-    return(as.numeric(x))
-  }
-
-  rep(NA_real_, length(x))
-}
-
 is_column_selector <- function(x) {
   is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
 }
+
+is_stream_numeric_vector <- function(x, rows) {
+  is.numeric(x) && is.null(dim(x)) && length(x) == rows
+}
+
+supported_stream_measures <- c(
+  "RR", "OR", "PETO", "RD", "AS", "PHI", "ZPHI", "YUQ", "YUY",
+  "RTET", "ZTET", "PBIT", "OR2D", "OR2DN", "OR2DL", "MPRD", "MPRR",
+  "MPOR", "MPORC", "MPPETO", "MPORM", "IRR", "IRD", "IRSD", "MD",
+  "SMD", "SMDH", "SMD1", "SMD1H", "ROM", "VR", "CVR", "RPB", "ZPB",
+  "RBIS", "ZBIS", "D2OR", "D2ORN", "D2ORL", "COR", "UCOR", "ZCOR",
+  "PCOR", "ZPCOR", "SPCOR", "ZSPCOR", "R2", "ZR2", "R2F", "ZR2F",
+  "PR", "PLN", "PLO", "PRZ", "PAS", "PFT", "IR", "IRLN", "IRS",
+  "IRFT", "MN", "SMN", "MNLN", "SDLN", "CVLN", "MC", "SMCC",
+  "SMCR", "SMCRH", "SMCRP", "SMCRPH", "CLESCN", "AUCCN", "ROMC",
+  "VRC", "CVRC", "ARAW", "AHW", "ABT", "REH", "CLES", "CLESN",
+  "AUC", "AUCN", "HR", "HD", "GEN"
+)
+
+# GENQ and GENQM are valid metafor methods only when custom weights are
+# supplied. The tabular constructor deliberately exposes no weights or `...`,
+# so listing them as supported would guarantee a later fitting error.
+supported_stream_methods <- c(
+  "FE", "EE", "CE", "HS", "HSk", "HE", "CO", "VC", "DL", "DLIT",
+  "SJ", "SJIT", "PM", "MP", "PMM", "ML", "REML", "EB"
+)
+
+supported_stream_tests <- c("z", "t", "knha", "hksj", "adhoc")
 
 selected_stream_columns <- function(yi, vi, sei, date, study_id, ni,
                                     outcome_id) {
@@ -98,16 +104,37 @@ selected_stream_columns <- function(yi, vi, sei, date, study_id, ni,
 #' fitting a model. Invalid rows are reported and are never removed or repaired.
 #'
 #' @param data A data frame containing one effect estimate per row.
-#' @param yi,date,study_id Single character strings naming the effect,
-#'   publication-time, and study-identifier columns.
+#' @param yi,study_id Single character strings naming the effect and
+#'   study-identifier columns.
+#' @param date A single character string naming a column of numeric years,
+#'   `Date` values, or strict ISO `YYYY-MM-DD` text.
 #' @param vi,sei Exactly one single character string naming a variance or
-#'   standard-error column.
+#'   standard-error column. The selected effect and uncertainty columns must
+#'   be one-dimensional numeric vectors with exactly one value per data row.
 #' @param measure A single effect-measure label accepted by [metafor::rma()].
-#' @param ni Optional single character string naming sample sizes.
+#'   Values in `yi` must already be effect estimates on that declared
+#'   metafor analysis scale; this function does not calculate or transform
+#'   effect sizes from arm-level data.
+#' @param ni Optional single character string naming a numeric sample-size
+#'   vector. Missing values are retained; observed values must be finite and
+#'   strictly positive.
 #' @param outcome_id Optional single character string naming the outcome.
 #' @param allow_dependence Whether repeated study identifiers are accepted.
-#' @return A `stream_data_diagnostic` with `valid`, structured `errors` and
-#'   `warnings`, resolved `columns`, planned `transformations`, and `summary`.
+#' @return A `stream_data_diagnostic`. Its `errors` and `warnings` are lists of
+#'   issues with stable semantic `code`, the actual source column in `field`
+#'   for row issues (or the argument name for structural issues), all
+#'   affected one-based `rows`, total `count`, `level`, and `message`; rendered
+#'   condition messages show at most the first ten rows. `columns` records the
+#'   selector mapping and `transformations` records uncertainty/date rules.
+#'   `summary` always contains `rows_received`, `rows_used`, `measure`,
+#'   `outcome`, `ni_available` (the count of non-missing values when the
+#'   selected sample-size column is a valid numeric row vector, otherwise
+#'   zero), and `dependent`, including for invalid input.
+#'
+#' @details Numeric dates are already years and are retained. `Date` and strict
+#'   ISO `YYYY-MM-DD` text are converted to decimal years using elapsed days
+#'   divided by the actual number of days in that calendar year. Ambiguous or
+#'   impossible text dates, date-times, and mixed representations are invalid.
 #' @examples
 #' dat <- data.frame(
 #'   study = c("A", "B", "C"), year = 2001:2003,
@@ -211,36 +238,75 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
   normalized <- NULL
   transformations <- list()
   dependent <- FALSE
+  summary_outcome <- NULL
+  ni_available <- 0L
 
   if (length(errors) == 0L) {
     yi_values <- data[[yi]]
-    yi_numeric <- numeric_analytic_values(yi_values)
-    yi_bad <- which(!is.finite(yi_numeric))
-    if (length(yi_bad) > 0L) {
-      add_error(paste0(yi, "_non_finite"), "yi", yi_bad,
-                "Effect estimates must be finite numeric values.")
+    yi_numeric <- NULL
+    if (!is_stream_numeric_vector(yi_values, rows_received)) {
+      add_error("effect_not_numeric", yi, seq_len(rows_received),
+                "Effect estimates must be a one-dimensional numeric vector with one value per row.")
+    } else {
+      yi_numeric <- as.numeric(yi_values)
+      yi_bad <- which(!is.finite(yi_numeric))
+      if (length(yi_bad) > 0L) {
+        add_error("effect_non_finite", yi, yi_bad,
+                  "Effect estimates must be finite numeric values.")
+      }
     }
 
     uncertainty_name <- if (!is.null(vi)) "vi" else "sei"
-    uncertainty_values <- data[[columns[[uncertainty_name]]]]
-    uncertainty_numeric <- numeric_analytic_values(uncertainty_values)
-    uncertainty_bad <- which(!is.finite(uncertainty_numeric) |
-                               uncertainty_numeric <= 0)
-    if (length(uncertainty_bad) > 0L) {
-      uncertainty_code <- if (identical(uncertainty_name, "vi")) {
-        paste0(vi, "_non_positive")
-      } else {
-        "sei_non_positive"
-      }
-      add_error(uncertainty_code, uncertainty_name,
-                uncertainty_bad,
+    uncertainty_column <- columns[[uncertainty_name]]
+    uncertainty_values <- data[[uncertainty_column]]
+    uncertainty_numeric <- NULL
+    uncertainty_semantic <- if (identical(uncertainty_name, "vi")) {
+      "variance"
+    } else {
+      "standard_error"
+    }
+    if (!is_stream_numeric_vector(uncertainty_values, rows_received)) {
+      add_error(paste0(uncertainty_semantic, "_not_numeric"),
+                uncertainty_column, seq_len(rows_received),
                 paste0("`", uncertainty_name,
-                       "` values must be finite and strictly positive."))
+                       "` must be a one-dimensional numeric vector with one value per row."))
+    } else {
+      uncertainty_numeric <- as.numeric(uncertainty_values)
+      uncertainty_non_finite <- which(!is.finite(uncertainty_numeric))
+      if (length(uncertainty_non_finite) > 0L) {
+        add_error(paste0(uncertainty_semantic, "_non_finite"),
+                  uncertainty_column, uncertainty_non_finite,
+                  paste0("`", uncertainty_name, "` values must be finite."))
+      }
+      uncertainty_non_positive <- which(is.finite(uncertainty_numeric) &
+                                          uncertainty_numeric <= 0)
+      if (length(uncertainty_non_positive) > 0L) {
+        add_error(paste0(uncertainty_semantic, "_non_positive"),
+                  uncertainty_column, uncertainty_non_positive,
+                  paste0("`", uncertainty_name,
+                         "` values must be strictly positive."))
+      }
     }
     normalized_vi <- if (identical(uncertainty_name, "vi")) {
       uncertainty_numeric
     } else {
       uncertainty_numeric ^ 2
+    }
+    if (!is.null(normalized_vi) && identical(uncertainty_name, "sei")) {
+      valid_se <- is.finite(uncertainty_numeric) & uncertainty_numeric > 0
+      derived_non_finite <- which(valid_se & !is.finite(normalized_vi))
+      if (length(derived_non_finite) > 0L) {
+        add_error("variance_non_finite", uncertainty_column,
+                  derived_non_finite,
+                  "Squaring the standard error must produce a finite variance.")
+      }
+      derived_non_positive <- which(valid_se & is.finite(normalized_vi) &
+                                      normalized_vi <= 0)
+      if (length(derived_non_positive) > 0L) {
+        add_error("variance_non_positive", uncertainty_column,
+                  derived_non_positive,
+                  "Squaring the standard error must produce a strictly positive variance.")
+      }
     }
     transformations$uncertainty <- if (identical(uncertainty_name, "vi")) {
       list(source = "vi", rule = "identity")
@@ -272,7 +338,7 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
     }
     date_bad <- which(!date_valid)
     if (length(date_bad) > 0L) {
-      add_error("date_invalid", "date", date_bad,
+      add_error("date_invalid", date, date_bad,
                 "Dates must be finite numeric years, Date values, or strict ISO dates.")
     }
     if (length(date_bad) == 0L) {
@@ -286,23 +352,34 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
     study_values <- data[[study_id]]
     study_missing <- which(is.na(study_values))
     if (length(study_missing) > 0L) {
-      add_error("study_id_missing", "study_id", study_missing,
+      add_error("study_id_missing", study_id, study_missing,
                 "Study identifiers must not be missing.")
     }
 
     ni_values <- if (!is.null(ni)) data[[ni]] else NULL
-    ni_numeric <- if (!is.null(ni)) suppressWarnings(as.numeric(ni_values)) else NULL
+    ni_numeric <- NULL
     if (!is.null(ni)) {
-      ni_missing <- which(is.na(ni_values))
-      if (length(ni_missing) > 0L) {
-        add_warning("ni_incomplete", "ni", ni_missing,
-                    "Missing sample sizes are retained.")
-      }
-      ni_bad <- which(!is.na(ni_values) &
-                        (!is.finite(ni_numeric) | ni_numeric <= 0))
-      if (length(ni_bad) > 0L) {
-        add_error("ni_non_positive", "ni", ni_bad,
-                  "Observed sample sizes must be finite and strictly positive.")
+      if (!is_stream_numeric_vector(ni_values, rows_received)) {
+        add_error("ni_not_numeric", ni, seq_len(rows_received),
+                  "Sample sizes must be a one-dimensional numeric vector with one value per row.")
+      } else {
+        ni_numeric <- as.numeric(ni_values)
+        ni_missing <- which(is.na(ni_numeric))
+        ni_available <- as.integer(sum(!is.na(ni_numeric)))
+        if (length(ni_missing) > 0L) {
+          add_warning("ni_incomplete", ni, ni_missing,
+                      "Missing sample sizes are retained.")
+        }
+        ni_non_finite <- which(!is.na(ni_numeric) & !is.finite(ni_numeric))
+        if (length(ni_non_finite) > 0L) {
+          add_error("ni_non_finite", ni, ni_non_finite,
+                    "Observed sample sizes must be finite.")
+        }
+        ni_non_positive <- which(is.finite(ni_numeric) & ni_numeric <= 0)
+        if (length(ni_non_positive) > 0L) {
+          add_error("ni_non_positive", ni, ni_non_positive,
+                    "Observed sample sizes must be strictly positive.")
+        }
       }
     }
 
@@ -310,13 +387,15 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
     if (!is.null(outcome_id)) {
       outcome_missing <- which(is.na(outcome_values))
       if (length(outcome_missing) > 0L) {
-        add_error("outcome_id_missing", "outcome_id", outcome_missing,
+        add_error("outcome_id_missing", outcome_id, outcome_missing,
                   "Outcome identifiers must not be missing.")
       }
       if (length(outcome_missing) == 0L &&
           length(unique(outcome_values)) != 1L) {
-        add_error("multiple_outcomes", "outcome_id", seq_len(rows_received),
+        add_error("multiple_outcomes", outcome_id, seq_len(rows_received),
                   "One call may contain only one outcome.")
+      } else if (length(outcome_missing) == 0L) {
+        summary_outcome <- outcome_values[[1L]]
       }
     }
 
@@ -327,12 +406,18 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
     if (length(duplicate_rows) > 0L) {
       dependent <- TRUE
       if (isTRUE(allow_dependence)) {
-        add_warning("dependence_allowed", "study_id", duplicate_rows,
+        add_warning("dependence_allowed", study_id, duplicate_rows,
                     "Repeated study identifiers were accepted by explicit opt-in.")
       } else {
-        add_error("dependent_estimates", "study_id", duplicate_rows,
+        add_error("dependent_estimates", study_id, duplicate_rows,
                   "Repeated study identifiers require `allow_dependence = TRUE`.")
       }
+    }
+
+    if (!(measure %in% supported_stream_measures)) {
+      add_error("measure_unsupported", "measure",
+                message =
+                "`measure` is not supported by the tabular metafor route.")
     }
 
     if (length(errors) == 0L) {
@@ -357,6 +442,8 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
       rows_received = rows_received,
       rows_used = if (valid) rows_received else 0L,
       measure = measure,
+      outcome = summary_outcome,
+      ni_available = ni_available,
       dependent = dependent
     ),
     normalized = normalized
@@ -370,17 +457,35 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 #' [evidence_stream()] with an auditable tabular provenance record.
 #'
 #' @param data A data frame containing one effect estimate per row.
-#' @param yi,date,study_id Single character strings naming the effect,
-#'   publication-time, and study-identifier columns.
+#' @param yi,study_id Single character strings naming the effect and
+#'   study-identifier columns.
+#' @param date A single character string naming a column of numeric years,
+#'   `Date` values, or strict ISO `YYYY-MM-DD` text.
 #' @param vi,sei Exactly one single character string naming a variance or
-#'   standard-error column.
+#'   standard-error column. The selected effect and uncertainty columns must
+#'   be one-dimensional numeric vectors with exactly one value per data row.
 #' @param measure A single effect-measure label accepted by [metafor::rma()].
-#' @param ni Optional single character string naming sample sizes.
+#'   Values in `yi` must already be effect estimates on that declared
+#'   metafor analysis scale; effect-size calculation is out of scope.
+#' @param ni Optional single character string naming a numeric sample-size
+#'   vector. Missing values are retained; observed values must be finite and
+#'   strictly positive.
 #' @param outcome_id Optional single character string naming the outcome.
-#' @param method,test Single non-empty strings passed to [metafor::rma()].
+#' @param method,test Single supported strings passed to [metafor::rma()].
+#'   Supported methods are `FE`, `EE`, `CE`, `HS`, `HSk`, `HE`, `CO`, `VC`,
+#'   `DL`, `DLIT`, `SJ`, `SJIT`, `PM`, `MP`, `PMM`, `ML`, `REML`, and `EB`.
+#'   `GENQ` and `GENQM` are excluded because they require custom weights, which
+#'   this no-`...` constructor does not accept. Supported tests are `z`, `t`,
+#'   `knha`, `hksj`, and `adhoc` (case-insensitive, as in `metafor`).
 #' @param allow_dependence Whether repeated study identifiers are accepted.
 #' @return A `staleness_stream` produced by [evidence_stream()] with tabular
 #'   provenance.
+#'
+#' @details Validation uses the diagnostic contract documented by
+#'   [validate_stream_data()]. Invalid input raises a `stream_data_error` that
+#'   carries the complete diagnostic and no model is fitted. Numeric dates are
+#'   retained as years; `Date` and strict ISO text use the same leap-aware
+#'   decimal-year conversion described there.
 #' @examples
 #' dat <- data.frame(
 #'   study = c("A", "B", "C"), year = 2001:2003,
@@ -400,18 +505,27 @@ stream_from_data <- function(data, yi, vi = NULL, sei = NULL, date,
     allow_dependence
   )
 
-  add_constructor_error <- function(field, message) {
+  add_constructor_error <- function(code, field, message) {
     checked$errors[[length(checked$errors) + 1L]] <<- new_stream_issue(
-      "error", paste0(field, "_invalid"), field, message = message
+      "error", code, field, message = message
     )
   }
   if (!is_column_selector(method)) {
-    add_constructor_error("method", "`method` must be one non-empty string.")
+    add_constructor_error("method_invalid", "method",
+                          "`method` must be one non-empty string.")
+  } else if (!(method %in% supported_stream_methods)) {
+    add_constructor_error("method_unsupported", "method",
+                          "`method` is not supported by this no-`...` constructor.")
   }
   if (!is_column_selector(test)) {
-    add_constructor_error("test", "`test` must be one non-empty string.")
+    add_constructor_error("test_invalid", "test",
+                          "`test` must be one non-empty string.")
+  } else if (!(tolower(test) %in% supported_stream_tests)) {
+    add_constructor_error("test_unsupported", "test",
+                          "`test` is not supported by metafor::rma().")
   }
   checked$valid <- length(checked$errors) == 0L
+  if (!checked$valid) checked$summary$rows_used <- 0L
   if (!checked$valid) stop_stream_diagnostic(checked)
   x <- checked$normalized
   fit_args <- list(yi = x$yi, vi = x$vi, measure = measure,
