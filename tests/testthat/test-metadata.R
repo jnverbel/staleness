@@ -73,3 +73,14 @@ test_that("DESCRIPTION, CITATION.cff and .zenodo.json agree", {
   expect_true(any(grepl("Núñez", cff, fixed = TRUE)))
   expect_true(any(grepl("Núñez", zen, fixed = TRUE)))
 })
+
+test_that("DESCRIPTION declares the metafor floor used by tabular whitelists", {
+  desc_path <- "../../DESCRIPTION"
+  skip_if_not(file.exists(desc_path),
+              "DESCRIPTION not reachable from the test dir")
+
+  imports <- unname(read.dcf(desc_path)[1L, "Imports"])
+  entries <- trimws(strsplit(imports, ",", fixed = TRUE)[[1L]])
+
+  expect_true("metafor (>= 5.0-1)" %in% entries)
+})

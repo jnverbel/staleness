@@ -7,6 +7,10 @@
   non-fitting validation as a structured diagnostic, so issues can be
   inspected before a model is fitted.
 
+* The minimum `metafor` version is now explicit at 5.0-1 because the static
+  supported measure, method, and test tables for the tabular constructor were
+  verified against that release.
+
 * Dates may be finite numeric or decimal years, `Date` values, or strict ISO
   `YYYY-MM-DD` strings. `Date` and ISO inputs are converted to decimal years
   using elapsed calendar days, and the conversion is recorded in stream

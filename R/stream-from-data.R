@@ -485,7 +485,9 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 #'   [validate_stream_data()]. Invalid input raises a `stream_data_error` that
 #'   carries the complete diagnostic and no model is fitted. Numeric dates are
 #'   retained as years; `Date` and strict ISO text use the same leap-aware
-#'   decimal-year conversion described there.
+#'   decimal-year conversion described there. The supported measure, method,
+#'   and test tables were verified against `metafor` 5.0-1, the package's
+#'   declared minimum version.
 #' @examples
 #' dat <- data.frame(
 #'   study = c("A", "B", "C"), year = 2001:2003,
@@ -526,7 +528,10 @@ stream_from_data <- function(data, yi, vi = NULL, sei = NULL, date,
   }
   checked$valid <- length(checked$errors) == 0L
   if (!checked$valid) checked$summary$rows_used <- 0L
-  if (!checked$valid) stop_stream_diagnostic(checked)
+  if (!checked$valid) {
+    checked$normalized <- NULL
+    stop_stream_diagnostic(checked)
+  }
   x <- checked$normalized
   fit_args <- list(yi = x$yi, vi = x$vi, measure = measure,
                    method = method, test = test)

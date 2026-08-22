@@ -65,7 +65,9 @@ Validation uses the diagnostic contract documented by
 \code{\link[=validate_stream_data]{validate_stream_data()}}. Invalid input raises a \code{stream_data_error} that
 carries the complete diagnostic and no model is fitted. Numeric dates are
 retained as years; \code{Date} and strict ISO text use the same leap-aware
-decimal-year conversion described there.
+decimal-year conversion described there. The supported measure, method,
+and test tables were verified against \code{metafor} 5.0-1, the package's
+declared minimum version.
 }
 \examples{
 dat <- data.frame(

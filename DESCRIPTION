@@ -29,7 +29,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.2)
-Imports: metafor, stats, graphics
+Imports: metafor (>= 5.0-1), stats, graphics
 Suggests: metadat, testthat (>= 3.0.0), knitr, rmarkdown, grDevices, withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3

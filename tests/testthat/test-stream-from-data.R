@@ -82,6 +82,27 @@ test_that("unsupported measures are structured validation errors", {
   expect_equal(x$summary$rows_used, 0L)
 })
 
+test_that("constructor accepts a supported measure and rejects an unsupported one before fitting", {
+  supported <- stream_from_data(
+    stream_table(), yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", method = "FE"
+  )
+  unsupported <- expect_error(
+    stream_from_data(
+      stream_table(), yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "not-a-measure", method = "FE"
+    ),
+    class = "stream_data_error"
+  )
+
+  expect_s3_class(supported, "staleness_stream")
+  expect_identical(supported$measure, "RR")
+  expect_identical(unsupported$diagnostic$errors[[1L]]$code,
+                   "measure_unsupported")
+  expect_false(grepl("^stream_from_data\\(\\):",
+                     conditionMessage(unsupported)))
+})
+
 test_that("structural mistakes are returned as coded diagnostics", {
   d <- stream_table()
   neither <- validate_stream_data(
@@ -437,7 +458,61 @@ test_that("sei and vi routes create equivalent streams", {
   expect_equal(by_se$vi, by_vi$vi, tolerance = 1e-15)
 })
 
-test_that("tabular provenance pins the complete required schema", {
+test_that("tabular provenance pins the vi and Date route", {
+  d <- stream_table()
+  d$published <- as.Date(c("2018-02-01", "2019-03-01", "2020-04-01",
+                           "2021-05-01"))
+  s <- stream_from_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", ni = "n",
+    outcome_id = "outcome", method = "FE", test = "t"
+  )
+  p <- s$provenance$tabular
+
+  expect_named(
+    p,
+    c("constructor", "columns", "measure", "outcome", "date",
+      "uncertainty", "method", "test", "rows_received", "rows_used",
+      "ni_available", "dependence_detected", "allow_dependence", "call")
+  )
+  expect_identical(p$constructor, "stream_from_data")
+  expect_identical(
+    p$columns,
+    list(
+      yi = "effect", vi = "variance", sei = NULL, date = "published",
+      study_id = "trial", ni = "n", outcome_id = "outcome"
+    )
+  )
+  expect_identical(p$measure, "RR")
+  expect_identical(p$outcome, "mortality")
+  expect_named(p$date, c("original_class", "source", "rule"))
+  expect_identical(p$date$original_class, "Date")
+  expect_identical(p$date$source, "Date")
+  expect_identical(
+    p$date$rule,
+    "decimal year using elapsed days / days in calendar year"
+  )
+  expect_named(p$uncertainty, c("source", "rule"))
+  expect_identical(p$uncertainty$source, "vi")
+  expect_identical(p$uncertainty$rule, "identity")
+  expect_identical(p$method, "FE")
+  expect_identical(p$test, "t")
+  expect_identical(p$rows_received, 4L)
+  expect_identical(p$rows_used, 4L)
+  expect_identical(p$ni_available, 4L)
+  expect_false(p$dependence_detected)
+  expect_false(p$allow_dependence)
+  expect_identical(
+    p$call,
+    quote(stream_from_data(
+      data = d, yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR", ni = "n",
+      outcome_id = "outcome", method = "FE", test = "t"
+    ))
+  )
+})
+
+test_that("tabular provenance pins the sei and numeric-date route", {
   d <- stream_table()
   d$standard_error <- sqrt(d$variance)
   d$n[3] <- NA_real_
@@ -445,7 +520,8 @@ test_that("tabular provenance pins the complete required schema", {
   expect_warning(s <- stream_from_data(
     d, yi = "effect", sei = "standard_error", date = "published",
     study_id = "trial", measure = "RR", ni = "n",
-    outcome_id = "outcome", method = "FE", allow_dependence = TRUE
+    outcome_id = "outcome", method = "FE", test = "z",
+    allow_dependence = TRUE
   ), "allow_dependence = TRUE")
   p <- s$provenance$tabular
   expect_named(
@@ -456,20 +532,90 @@ test_that("tabular provenance pins the complete required schema", {
   )
   expect_named(p$columns,
                c("yi", "vi", "sei", "date", "study_id", "ni", "outcome_id"))
-  expect_equal(p$columns$yi, "effect")
-  expect_equal(p$measure, "RR")
-  expect_equal(p$outcome, "mortality")
-  expect_equal(p$date$original_class, "integer")
-  expect_equal(p$date$rule, "identity (numeric years)")
-  expect_equal(p$uncertainty,
-               list(source = "sei", rule = "vi = sei^2"))
-  expect_equal(p$rows_received, p$rows_used)
-  expect_equal(p$rows_used, 4L)
-  expect_equal(p$ni_available, 3L)
+  expect_identical(p$constructor, "stream_from_data")
+  expect_identical(
+    p$columns,
+    list(
+      yi = "effect", vi = NULL, sei = "standard_error", date = "published",
+      study_id = "trial", ni = "n", outcome_id = "outcome"
+    )
+  )
+  expect_identical(p$measure, "RR")
+  expect_identical(p$outcome, "mortality")
+  expect_named(p$date, c("original_class", "source", "rule"))
+  expect_identical(p$date$original_class, "integer")
+  expect_identical(p$date$source, "integer")
+  expect_identical(p$date$rule, "identity (numeric years)")
+  expect_named(p$uncertainty, c("source", "rule"))
+  expect_identical(p$uncertainty$source, "sei")
+  expect_identical(p$uncertainty$rule, "vi = sei^2")
+  expect_identical(p$method, "FE")
+  expect_identical(p$test, "z")
+  expect_identical(p$rows_received, 4L)
+  expect_identical(p$rows_used, 4L)
+  expect_identical(p$ni_available, 3L)
   expect_true(p$dependence_detected)
   expect_true(p$allow_dependence)
-  expect_identical(p$call[[1L]], quote(stream_from_data))
+  expect_identical(
+    p$call,
+    quote(stream_from_data(
+      data = d, yi = "effect", sei = "standard_error", date = "published",
+      study_id = "trial", measure = "RR", ni = "n",
+      outcome_id = "outcome", method = "FE", test = "z",
+      allow_dependence = TRUE
+    ))
+  )
   expect_false(any(vapply(p, identical, logical(1), d)))
+})
+
+test_that("constructor errors expose exactly the public diagnostic schema", {
+  public_names <- c(
+    "valid", "errors", "warnings", "columns", "transformations", "summary"
+  )
+  cases <- list(
+    structural = list(
+      args = list(
+        data = stream_table(), yi = "absent", vi = "variance",
+        date = "published", study_id = "trial", measure = "RR"
+      ),
+      code = "column_missing"
+    ),
+    row = list(
+      args = within(
+        list(
+          data = stream_table(), yi = "effect", vi = "variance",
+          date = "published", study_id = "trial", measure = "RR"
+        ),
+        data$variance[2L] <- 0
+      ),
+      code = "variance_non_positive"
+    ),
+    option = list(
+      args = list(
+        data = stream_table(), yi = "effect", vi = "variance",
+        date = "published", study_id = "trial", measure = "RR",
+        method = "not-a-method"
+      ),
+      code = "method_unsupported"
+    )
+  )
+
+  for (case_name in names(cases)) {
+    case <- cases[[case_name]]
+    err <- expect_error(
+      do.call(stream_from_data, case$args),
+      class = "stream_data_error"
+    )
+
+    expect_s3_class(err$diagnostic, "stream_data_diagnostic")
+    expect_named(err$diagnostic, public_names)
+    expect_false("normalized" %in% names(err$diagnostic))
+    expect_named(
+      err$diagnostic$errors[[1L]],
+      c("level", "code", "field", "rows", "count", "message")
+    )
+    expect_identical(err$diagnostic$errors[[1L]]$code, case$code)
+  }
 })
 
 test_that("the constructor stops with its complete diagnostic", {
