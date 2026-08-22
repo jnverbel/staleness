@@ -255,3 +255,133 @@ test_that("sei values are squared in the private normalized payload", {
   expect_equal(x$transformations$uncertainty,
                list(source = "sei", rule = "vi = sei^2"))
 })
+
+test_that("stream_from_data is equivalent to the manual metafor route", {
+  d <- stream_table()
+  direct <- stream_from_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", ni = "n", method = "FE"
+  )
+  ma <- metafor::rma(yi = d$effect, vi = d$variance, ni = d$n,
+                     measure = "RR", method = "FE", test = "z")
+  manual <- evidence_stream(ma, date = d$published, study_id = d$trial)
+
+  fields <- c("yi", "vi", "ni", "date", "study_id", "dependent",
+              "measure", "method", "test", "weighted", "tau2_fix", "k")
+  expect_equal(direct[fields], manual[fields])
+  expect_equal(snapshot_at(direct, 2020), snapshot_at(manual, 2020),
+               tolerance = 1e-12)
+  expect_equal(eligibility(direct), eligibility(manual))
+})
+
+test_that("sei and vi routes create equivalent streams", {
+  d <- stream_table()
+  d$se <- sqrt(d$variance)
+  by_vi <- stream_from_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  by_se <- stream_from_data(
+    d, yi = "effect", sei = "se", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  expect_equal(by_se$vi, by_vi$vi, tolerance = 1e-15)
+})
+
+test_that("tabular provenance records every transformation without source data", {
+  d <- stream_table()
+  d$published <- as.Date(sprintf("%d-07-01", 2018:2021))
+  s <- stream_from_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", ni = "n",
+    outcome_id = "outcome", method = "FE"
+  )
+  p <- s$provenance$tabular
+  expect_equal(p$columns$yi, "effect")
+  expect_equal(p$measure, "RR")
+  expect_equal(p$outcome, "mortality")
+  expect_equal(p$date$original_class, "Date")
+  expect_equal(p$uncertainty$source, "vi")
+  expect_equal(p$rows_received, p$rows_used)
+  expect_equal(p$rows_used, 4L)
+  expect_false(any(vapply(p, identical, logical(1), d)))
+})
+
+test_that("the constructor stops with its complete diagnostic", {
+  d <- stream_table()
+  d$variance[2] <- 0
+  err <- expect_error(
+    stream_from_data(d, yi = "effect", vi = "variance",
+                     date = "published", study_id = "trial", measure = "RR"),
+    class = "stream_data_error"
+  )
+  expect_false(err$diagnostic$valid)
+  expect_equal(err$diagnostic$errors[[1]]$rows, 2L)
+})
+
+test_that("constructor diagnostics bound rows and validate fitting arguments", {
+  d <- stream_table()[rep(1L, 12L), ]
+  d$trial <- paste0("T", seq_len(nrow(d)))
+  d$variance <- 0
+  err <- expect_error(
+    stream_from_data(d, yi = "effect", vi = "variance",
+                     date = "published", study_id = "trial", measure = "RR"),
+    class = "stream_data_error"
+  )
+  expect_match(conditionMessage(err), "1, 2, 3, 4, 5, 6, 7, 8, 9, 10")
+  expect_false(grepl("11", conditionMessage(err), fixed = TRUE))
+
+  argument_error <- expect_error(
+    stream_from_data(stream_table(), yi = "effect", vi = "variance",
+                     date = "published", study_id = "trial", measure = "RR",
+                     method = ""),
+    class = "stream_data_error"
+  )
+  expect_equal(argument_error$diagnostic$errors[[1]]$field, "method")
+
+  test_error <- expect_error(
+    stream_from_data(stream_table(), yi = "effect", vi = "variance",
+                     date = "published", study_id = "trial", measure = "RR",
+                     test = ""),
+    class = "stream_data_error"
+  )
+  expect_equal(test_error$diagnostic$errors[[1]]$field, "test")
+})
+
+test_that("fitting errors retain their metafor text with constructor context", {
+  expect_error(
+    stream_from_data(stream_table(), yi = "effect", vi = "variance",
+                     date = "published", study_id = "trial", measure = "RR",
+                     method = "not-a-method"),
+    "stream_from_data\\(\\)"
+  )
+})
+
+test_that("partial sample sizes and allowed dependence survive construction", {
+  d <- stream_table()
+  d$effect <- c(-0.10, 0.10, -0.10, 0.10)
+  d$n[3] <- NA_real_
+  d$trial[2] <- d$trial[1]
+
+  expect_warning(
+    s <- stream_from_data(
+      d, yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR", ni = "n",
+      allow_dependence = TRUE
+    ),
+    "allow_dependence = TRUE"
+  )
+  expect_true(s$dependent)
+  expect_equal(s$ni, d$n)
+
+  complete_cut <- snapshot_at(s, 2019)
+  complete <- barrowman(complete_cut, n_prev = sum(s$ni[s$date <= 2019]),
+                        n_new = 1)
+  expect_false(complete$verdict == "not_applicable")
+
+  missing_cut <- snapshot_at(s, 2020)
+  missing <- barrowman(missing_cut, n_prev = sum(s$ni[s$date <= 2020]),
+                       n_new = 1)
+  expect_equal(missing$verdict, "not_applicable")
+  expect_match(missing$reason, "finite")
+})

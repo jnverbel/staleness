@@ -25,6 +25,27 @@ new_stream_diagnostic <- function(errors, warnings, columns, transformations,
   )
 }
 
+format_stream_issue <- function(issue) {
+  row_text <- if (length(issue$rows) == 0L) {
+    "no rows"
+  } else {
+    paste(utils::head(issue$rows, 10L), collapse = ", ")
+  }
+  paste0("`", issue$field, "` (", issue$count, " row",
+         if (issue$count == 1L) "" else "s", ": ", row_text,
+         "): ", issue$message)
+}
+
+stop_stream_diagnostic <- function(x, call = sys.call(-1L)) {
+  messages <- vapply(x$errors, format_stream_issue, character(1))
+  cond <- structure(
+    list(message = paste(messages, collapse = "\n"), call = call,
+         diagnostic = x),
+    class = c("stream_data_error", "error", "condition")
+  )
+  stop(cond)
+}
+
 dates_to_decimal_year <- function(x) {
   year <- as.integer(format(x, "%Y"))
   start <- as.Date(sprintf("%04d-01-01", year))
@@ -245,7 +266,11 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
                 "Dates must be finite numeric years, Date values, or strict ISO dates.")
     }
     if (length(date_bad) == 0L) {
-      transformations$date <- list(source = class(date_values), rule = date_rule)
+      transformations$date <- list(
+        original_class = class(date_values),
+        source = class(date_values),
+        rule = date_rule
+      )
     }
 
     study_values <- data[[study_id]]
@@ -326,4 +351,80 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
     ),
     normalized = normalized
   )
+}
+
+#' Construct an evidence stream from tabular study data
+#'
+#' Validates and normalizes a table containing one effect estimate per row,
+#' fits a meta-analysis with [metafor::rma()], and returns an
+#' [evidence_stream()] with an auditable tabular provenance record.
+#'
+#' @param data A data frame containing one effect estimate per row.
+#' @param yi,date,study_id Single character strings naming the effect,
+#'   publication-time, and study-identifier columns.
+#' @param vi,sei Exactly one single character string naming a variance or
+#'   standard-error column.
+#' @param measure A single effect-measure label accepted by [metafor::rma()].
+#' @param ni Optional single character string naming sample sizes.
+#' @param outcome_id Optional single character string naming the outcome.
+#' @param method,test Single non-empty strings passed to [metafor::rma()].
+#' @param allow_dependence Whether repeated study identifiers are accepted.
+#' @return A `staleness_stream` produced by [evidence_stream()] with tabular
+#'   provenance.
+#' @export
+stream_from_data <- function(data, yi, vi = NULL, sei = NULL, date,
+                             study_id, measure, ni = NULL,
+                             outcome_id = NULL, method = "REML", test = "z",
+                             allow_dependence = FALSE) {
+  checked <- validate_and_normalize_stream_data(
+    data, yi, vi, sei, date, study_id, measure, ni, outcome_id,
+    allow_dependence
+  )
+
+  add_constructor_error <- function(field, message) {
+    checked$errors[[length(checked$errors) + 1L]] <<- new_stream_issue(
+      "error", paste0(field, "_invalid"), field, message = message
+    )
+  }
+  if (!is_column_selector(method)) {
+    add_constructor_error("method", "`method` must be one non-empty string.")
+  }
+  if (!is_column_selector(test)) {
+    add_constructor_error("test", "`test` must be one non-empty string.")
+  }
+  checked$valid <- length(checked$errors) == 0L
+  if (!checked$valid) stop_stream_diagnostic(checked)
+  x <- checked$normalized
+  fit_args <- list(yi = x$yi, vi = x$vi, measure = measure,
+                   method = method, test = test)
+  if (!is.null(x$ni)) fit_args$ni <- x$ni
+  ma <- tryCatch(
+    do.call(metafor::rma, fit_args),
+    error = function(error) {
+      stop("stream_from_data(): ", conditionMessage(error), call. = FALSE)
+    }
+  )
+  if (!is.null(x$ni) && is.null(ma$ni)) ma$ni <- x$ni
+
+  stream <- evidence_stream(ma, date = x$date, study_id = x$study_id,
+                            allow_dependence = allow_dependence)
+  normalized_outcome <- if (is.null(x$outcome_id)) NULL else x$outcome_id[[1L]]
+  checked$provenance <- list(
+    constructor = "stream_from_data",
+    columns = checked$columns,
+    measure = measure,
+    outcome = normalized_outcome,
+    date = checked$transformations$date,
+    uncertainty = checked$transformations$uncertainty,
+    method = method,
+    test = test,
+    rows_received = nrow(data),
+    rows_used = nrow(data),
+    ni_available = if (is.null(x$ni)) 0L else sum(is.finite(x$ni)),
+    dependence_detected = anyDuplicated(x$study_id) > 0L,
+    allow_dependence = allow_dependence,
+    call = match.call()
+  )
+  stream$provenance <- list(tabular = checked$provenance)
+  stream
 }

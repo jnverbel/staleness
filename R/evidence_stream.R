@@ -308,11 +308,23 @@ snapshot_at <- function(stream, cut) {
     stop("a snapshot needs at least 2 studies; found ", sum(keep),
          " at cut ", format(cut), call. = FALSE)
   }
-  metafor::rma(yi = stream$yi[keep], vi = stream$vi[keep],
-               measure  = stream$measure, method = stream$method,
-               test     = if (is.null(stream$test)) "z" else stream$test,
-               weighted = if (is.null(stream$weighted)) TRUE else stream$weighted,
-               tau2     = stream$tau2_fix)
+  fit_environment <- list2env(
+    list(
+      yi = stream$yi[keep], vi = stream$vi[keep], measure = stream$measure,
+      method = stream$method,
+      test = if (is.null(stream$test)) "z" else stream$test,
+      weighted = if (is.null(stream$weighted)) TRUE else stream$weighted,
+      tau2 = stream$tau2_fix
+    ),
+    parent = asNamespace("metafor")
+  )
+  snapshot <- evalq(
+    metafor::rma(yi = yi, vi = vi, measure = measure, method = method,
+                 test = test, weighted = weighted, tau2 = tau2),
+    envir = fit_environment
+  )
+  snapshot$time <- NULL
+  snapshot
 }
 
 #' Studies published in a half-open time window
