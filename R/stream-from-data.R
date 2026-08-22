@@ -25,6 +25,27 @@ new_stream_diagnostic <- function(errors, warnings, columns, transformations,
   )
 }
 
+dates_to_decimal_year <- function(x) {
+  year <- as.integer(format(x, "%Y"))
+  start <- as.Date(sprintf("%04d-01-01", year))
+  next_start <- as.Date(sprintf("%04d-01-01", year + 1L))
+  year + as.numeric(x - start) / as.numeric(next_start - start)
+}
+
+decimal_year <- function(x) {
+  if (is.numeric(x)) {
+    return(list(
+      value = as.numeric(x),
+      rule = "identity (numeric years)"
+    ))
+  }
+
+  list(
+    value = dates_to_decimal_year(x),
+    rule = "decimal year using elapsed days / days in calendar year"
+  )
+}
+
 is_column_selector <- function(x) {
   is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
 }
@@ -79,16 +100,24 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
   columns <- selected_stream_columns(yi, vi, sei, date, study_id, ni,
                                      outcome_id)
   errors <- list()
+  warnings <- list()
 
-  add_error <- function(code, field, message) {
+  add_error <- function(code, field, rows = integer(), message) {
     errors[[length(errors) + 1L]] <<- new_stream_issue(
-      "error", code, field, message = message
+      "error", code, field, rows, message
+    )
+  }
+
+  add_warning <- function(code, field, rows = integer(), message) {
+    warnings[[length(warnings) + 1L]] <<- new_stream_issue(
+      "warning", code, field, rows, message
     )
   }
 
   data_is_frame <- is.data.frame(data)
   if (!data_is_frame) {
-    add_error("data_not_data_frame", "data", "`data` must be a data frame.")
+    add_error("data_not_data_frame", "data",
+              message = "`data` must be a data frame.")
   }
 
   validate_selector <- function(name, required = FALSE) {
@@ -97,11 +126,13 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
     valid_selector <- !supplied || is_column_selector(value)
     if (!valid_selector) {
       add_error("column_selector_invalid", name,
+                message =
                 paste0("`", name, "` must be one non-empty column name."))
     }
     if (data_is_frame && supplied && valid_selector &&
         !(value %in% names(data))) {
       add_error("column_missing", name,
+                message =
                 paste0("Column `", value, "` named by `", name,
                        "` is not present in `data`."))
     }
@@ -112,10 +143,12 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
   validate_selector("sei")
   if (is.null(vi) && is.null(sei)) {
     add_error("uncertainty_required", "vi",
+              message =
               "Supply exactly one of `vi` or `sei`.")
   }
   if (!is.null(vi) && !is.null(sei)) {
     add_error("uncertainty_exclusive", "vi",
+              message =
               "Supply exactly one of `vi` or `sei`.")
   }
   validate_selector("date", required = TRUE)
@@ -123,6 +156,7 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 
   if (!is_column_selector(measure)) {
     add_error("measure_invalid", "measure",
+              message =
               "`measure` must be one non-empty string.")
   }
   validate_selector("ni")
@@ -130,36 +164,158 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
   if (!is.logical(allow_dependence) || length(allow_dependence) != 1L ||
       is.na(allow_dependence)) {
     add_error("allow_dependence_invalid", "allow_dependence",
+              message =
               "`allow_dependence` must be one non-missing logical value.")
   }
 
   rows_received <- if (data_is_frame) as.integer(nrow(data)) else 0L
+  normalized <- NULL
+  transformations <- list()
+  dependent <- FALSE
+
+  if (length(errors) == 0L) {
+    yi_values <- data[[yi]]
+    yi_numeric <- suppressWarnings(as.numeric(yi_values))
+    yi_bad <- which(!is.finite(yi_numeric))
+    if (length(yi_bad) > 0L) {
+      add_error(paste0(yi, "_non_finite"), "yi", yi_bad,
+                "Effect estimates must be finite numeric values.")
+    }
+
+    uncertainty_name <- if (!is.null(vi)) "vi" else "sei"
+    uncertainty_values <- data[[columns[[uncertainty_name]]]]
+    uncertainty_numeric <- suppressWarnings(as.numeric(uncertainty_values))
+    uncertainty_bad <- which(!is.finite(uncertainty_numeric) |
+                               uncertainty_numeric <= 0)
+    if (length(uncertainty_bad) > 0L) {
+      uncertainty_code <- if (identical(uncertainty_name, "vi")) {
+        paste0(vi, "_non_positive")
+      } else {
+        "sei_non_positive"
+      }
+      add_error(uncertainty_code, uncertainty_name,
+                uncertainty_bad,
+                paste0("`", uncertainty_name,
+                       "` values must be finite and strictly positive."))
+    }
+    normalized_vi <- if (identical(uncertainty_name, "vi")) {
+      uncertainty_numeric
+    } else {
+      uncertainty_numeric ^ 2
+    }
+    transformations$uncertainty <- if (identical(uncertainty_name, "vi")) {
+      list(source = "vi", rule = "identity")
+    } else {
+      list(source = "sei", rule = "vi = sei^2")
+    }
+
+    date_values <- data[[date]]
+    date_valid <- rep(FALSE, rows_received)
+    normalized_date <- rep(NA_real_, rows_received)
+    date_rule <- NULL
+    if (is.numeric(date_values)) {
+      date_valid <- is.finite(date_values)
+      normalized_date <- as.numeric(date_values)
+      date_rule <- "identity (numeric years)"
+    } else if (inherits(date_values, "Date")) {
+      date_valid <- !is.na(date_values)
+      normalized_date[date_valid] <- dates_to_decimal_year(date_values[date_valid])
+      date_rule <- "decimal year using elapsed days / days in calendar year"
+    } else if (is.character(date_values)) {
+      iso <- !is.na(date_values) &
+        grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", date_values)
+      parsed <- suppressWarnings(as.Date(date_values[iso]))
+      valid_iso <- !is.na(parsed)
+      iso_rows <- which(iso)
+      date_valid[iso_rows[valid_iso]] <- TRUE
+      normalized_date[iso_rows[valid_iso]] <- dates_to_decimal_year(parsed[valid_iso])
+      date_rule <- "decimal year using elapsed days / days in calendar year"
+    }
+    date_bad <- which(!date_valid)
+    if (length(date_bad) > 0L) {
+      add_error("date_invalid", "date", date_bad,
+                "Dates must be finite numeric years, Date values, or strict ISO dates.")
+    }
+    if (length(date_bad) == 0L) {
+      transformations$date <- list(source = class(date_values), rule = date_rule)
+    }
+
+    study_values <- data[[study_id]]
+    study_missing <- which(is.na(study_values))
+    if (length(study_missing) > 0L) {
+      add_error("study_id_missing", "study_id", study_missing,
+                "Study identifiers must not be missing.")
+    }
+
+    ni_values <- if (!is.null(ni)) data[[ni]] else NULL
+    ni_numeric <- if (!is.null(ni)) suppressWarnings(as.numeric(ni_values)) else NULL
+    if (!is.null(ni)) {
+      ni_missing <- which(is.na(ni_values))
+      if (length(ni_missing) > 0L) {
+        add_warning("ni_incomplete", "ni", ni_missing,
+                    "Missing sample sizes are retained.")
+      }
+      ni_bad <- which(!is.na(ni_values) &
+                        (!is.finite(ni_numeric) | ni_numeric <= 0))
+      if (length(ni_bad) > 0L) {
+        add_error("ni_non_positive", "ni", ni_bad,
+                  "Observed sample sizes must be finite and strictly positive.")
+      }
+    }
+
+    outcome_values <- if (!is.null(outcome_id)) data[[outcome_id]] else NULL
+    if (!is.null(outcome_id)) {
+      outcome_missing <- which(is.na(outcome_values))
+      if (length(outcome_missing) > 0L) {
+        add_error("outcome_id_missing", "outcome_id", outcome_missing,
+                  "Outcome identifiers must not be missing.")
+      }
+      if (length(outcome_missing) == 0L &&
+          length(unique(outcome_values)) != 1L) {
+        add_error("multiple_outcomes", "outcome_id", seq_len(rows_received),
+                  "One call may contain only one outcome.")
+      }
+    }
+
+    observed_study <- !is.na(study_values)
+    duplicate_rows <- which(observed_study &
+                              (duplicated(study_values) |
+                                 duplicated(study_values, fromLast = TRUE)))
+    if (length(duplicate_rows) > 0L) {
+      dependent <- TRUE
+      if (isTRUE(allow_dependence)) {
+        add_warning("dependence_allowed", "study_id", duplicate_rows,
+                    "Repeated study identifiers were accepted by explicit opt-in.")
+      } else {
+        add_error("dependent_estimates", "study_id", duplicate_rows,
+                  "Repeated study identifiers require `allow_dependence = TRUE`.")
+      }
+    }
+
+    if (length(errors) == 0L) {
+      normalized <- list(
+        yi = yi_numeric,
+        vi = normalized_vi,
+        date = normalized_date,
+        study_id = study_values,
+        ni = ni_numeric,
+        outcome_id = outcome_values
+      )
+    }
+  }
+
   valid <- length(errors) == 0L
   new_stream_diagnostic(
     errors = errors,
-    warnings = list(),
+    warnings = warnings,
     columns = columns,
-    transformations = list(),
+    transformations = transformations,
     summary = list(
       rows_received = rows_received,
       rows_used = if (valid) rows_received else 0L,
-      measure = measure
+      measure = measure,
+      dependent = dependent
     ),
-    normalized = if (valid) {
-      list(
-        data = data,
-        yi = data[[yi]],
-        vi = if (!is.null(vi)) data[[vi]] else NULL,
-        sei = if (!is.null(sei)) data[[sei]] else NULL,
-        date = data[[date]],
-        study_id = data[[study_id]],
-        ni = if (!is.null(ni)) data[[ni]] else NULL,
-        outcome_id = if (!is.null(outcome_id)) data[[outcome_id]] else NULL,
-        measure = measure,
-        allow_dependence = allow_dependence
-      )
-    } else {
-      NULL
-    }
+    normalized = normalized
   )
 }
