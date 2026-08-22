@@ -7,6 +7,7 @@
 .DS_Store
 Rplots.pdf
 tests/testthat/Rplots.pdf
+.worktrees/
 
 # Notas personales de Claude Code (no publicar)
 CLAUDE.local.md
