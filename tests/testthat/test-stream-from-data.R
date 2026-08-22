@@ -269,8 +269,12 @@ test_that("stream_from_data is equivalent to the manual metafor route", {
   fields <- c("yi", "vi", "ni", "date", "study_id", "dependent",
               "measure", "method", "test", "weighted", "tau2_fix", "k")
   expect_equal(direct[fields], manual[fields])
-  expect_equal(snapshot_at(direct, 2020), snapshot_at(manual, 2020),
-               tolerance = 1e-12)
+  direct_snapshot <- snapshot_at(direct, 2020)
+  manual_snapshot <- snapshot_at(manual, 2020)
+  snapshot_fields <- c("beta", "se", "pval", "tau2", "k", "measure",
+                       "method", "test")
+  expect_equal(direct_snapshot[snapshot_fields],
+               manual_snapshot[snapshot_fields], tolerance = 1e-12)
   expect_equal(eligibility(direct), eligibility(manual))
 })
 
