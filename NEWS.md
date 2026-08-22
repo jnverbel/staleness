@@ -1,5 +1,22 @@
 # staleness 0.2.0
 
+## Strict tabular stream construction
+
+* `stream_from_data()` is the canonical entry point for an already extracted
+  and screened study table. `validate_stream_data()` provides the same
+  non-fitting validation as a structured diagnostic, so issues can be
+  inspected before a model is fitted.
+
+* Dates may be finite numeric or decimal years, `Date` values, or strict ISO
+  `YYYY-MM-DD` strings. `Date` and ISO inputs are converted to decimal years
+  using elapsed calendar days, and the conversion is recorded in stream
+  provenance.
+
+* These functions do not search for studies, screen studies, impute values,
+  combine mixed outcomes, or apply automatic dependence correction. Repeated
+  study identifiers require explicit `allow_dependence = TRUE` and remain
+  marked as dependent.
+
 ## Breaking: `sufficiency()` is now `sufficiency_changepoint()`
 
 * The detector's sufficiency half is the published one; its stability half is

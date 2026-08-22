@@ -47,3 +47,13 @@ Validates and normalizes a table containing one effect estimate per row,
 fits a meta-analysis with \code{\link[metafor:rma]{metafor::rma()}}, and returns an
 \code{\link[=evidence_stream]{evidence_stream()}} with an auditable tabular provenance record.
 }
+\examples{
+dat <- data.frame(
+  study = c("A", "B", "C"), year = 2001:2003,
+  effect = c(-0.20, -0.05, 0.10), variance = c(0.04, 0.05, 0.06)
+)
+stream <- stream_from_data(
+  dat, yi = "effect", vi = "variance", date = "year",
+  study_id = "study", measure = "RR"
+)
+}

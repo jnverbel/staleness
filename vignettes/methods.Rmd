@@ -31,6 +31,49 @@ detector's formula, where it comes from, and the specific way the published
 literature — or this package's own backtesting — shows it can mislead you.
 Implementing a method faithfully is not the same as endorsing it.
 
+## Preparing a stream from a table
+
+The canonical entry point is `stream_from_data()`. Supply one already
+extracted and screened row per estimate: `study_id`, `date`, `yi`, exactly one
+of `vi` or `sei`, and one scalar `measure` are required. `ni` is optional, as
+is `outcome_id` when the table records a single outcome. This package does not
+search for studies, screen them, impute missing values, combine mixed outcomes,
+or correct dependence automatically.
+
+Dates must be finite numeric (including decimal) years, `Date` values, or
+strict ISO dates in `YYYY-MM-DD` form. Date values are recorded as decimal
+years using elapsed days in the calendar year. Repeated `study_id` values are
+refused by default; `allow_dependence = TRUE` accepts them with a warning, not
+a dependence correction.
+
+Use `validate_stream_data()` to inspect the same contract without fitting a
+model. It reports structured errors and warnings, and never removes rows.
+
+```{r table-stream}
+table_data <- data.frame(
+  study = c("A", "B", "C"),
+  published = c("2001-01-01", "2003-07-01", "2005-01-01"),
+  effect = c(-0.20, -0.05, 0.10),
+  variance = c(0.04, 0.05, 0.06)
+)
+
+diagnostic <- validate_stream_data(
+  table_data, yi = "effect", vi = "variance", date = "published",
+  study_id = "study", measure = "RR"
+)
+diagnostic$valid
+
+stream <- stream_from_data(
+  table_data, yi = "effect", vi = "variance", date = "published",
+  study_id = "study", measure = "RR"
+)
+```
+
+For analysts who already have an `rma.uni` fit, `evidence_stream()` remains the
+manual route. Table construction and manual `rma()` construction both delegate
+to the same `evidence_stream()` logic after the table is validated and
+normalized.
+
 ## `rcma()`: recursive cumulative meta-analysis
 
 ```

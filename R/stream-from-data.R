@@ -108,6 +108,16 @@ selected_stream_columns <- function(yi, vi, sei, date, study_id, ni,
 #' @param allow_dependence Whether repeated study identifiers are accepted.
 #' @return A `stream_data_diagnostic` with `valid`, structured `errors` and
 #'   `warnings`, resolved `columns`, planned `transformations`, and `summary`.
+#' @examples
+#' dat <- data.frame(
+#'   study = c("A", "B", "C"), year = 2001:2003,
+#'   effect = c(-0.20, -0.05, 0.10), variance = c(0.04, 0.05, 0.06)
+#' )
+#' diagnostic <- validate_stream_data(
+#'   dat, yi = "effect", vi = "variance", date = "year",
+#'   study_id = "study", measure = "RR"
+#' )
+#' diagnostic$valid
 #' @export
 validate_stream_data <- function(data, yi, vi = NULL, sei = NULL, date,
                                  study_id, measure, ni = NULL,
@@ -371,6 +381,15 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 #' @param allow_dependence Whether repeated study identifiers are accepted.
 #' @return A `staleness_stream` produced by [evidence_stream()] with tabular
 #'   provenance.
+#' @examples
+#' dat <- data.frame(
+#'   study = c("A", "B", "C"), year = 2001:2003,
+#'   effect = c(-0.20, -0.05, 0.10), variance = c(0.04, 0.05, 0.06)
+#' )
+#' stream <- stream_from_data(
+#'   dat, yi = "effect", vi = "variance", date = "year",
+#'   study_id = "study", measure = "RR"
+#' )
 #' @export
 stream_from_data <- function(data, yi, vi = NULL, sei = NULL, date,
                              study_id, measure, ni = NULL,

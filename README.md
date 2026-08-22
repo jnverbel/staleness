@@ -135,6 +135,10 @@ remotes::install_github("jnverbel/staleness", build_vignettes = TRUE)
 
 ## Usage
 
+The table route begins after evidence has been extracted and screened. It does
+not search or screen studies, impute values, or correct dependence between
+estimates; repeated study identifiers require an explicit choice.
+
 ```r
 library(staleness)
 library(metafor)
@@ -142,12 +146,23 @@ library(metafor)
 dat <- metadat::dat.bcg
 es  <- escalc(measure = "RR", ai = tpos, bi = tneg, ci = cpos, di = cneg,
               data = dat)
-ma  <- rma(yi, vi, data = es)
 
-# `study_id` is required, and asked for rather than assumed: without it,
-# several outcomes or time points from one trial would enter as separate
-# studies and be counted twice. Here each row is a distinct trial.
-stream <- evidence_stream(ma, date = es$year, study_id = es$trial)
+# The canonical route starts with an already extracted and screened table.
+# No rows are silently removed. `validate_stream_data()` previews any issues
+# without fitting a model.
+stream <- stream_from_data(
+  es,
+  yi = "yi",
+  vi = "vi",
+  date = "year",
+  study_id = "trial",
+  measure = "RR"
+)
+
+# Analysts who already have an rma.uni fit can still construct the same kind
+# of stream manually with evidence_stream().
+ma <- rma(yi, vi, data = es)
+manual_stream <- evidence_stream(ma, date = es$year, study_id = es$trial)
 prev   <- snapshot_at(stream, 1970)
 new    <- window_between(stream, 1970, 1980)
 

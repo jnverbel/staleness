@@ -42,3 +42,14 @@ A \code{stream_data_diagnostic} with \code{valid}, structured \code{errors} and
 Checks the complete tabular contract used by \code{\link[=stream_from_data]{stream_from_data()}} without
 fitting a model. Invalid rows are reported and are never removed or repaired.
 }
+\examples{
+dat <- data.frame(
+  study = c("A", "B", "C"), year = 2001:2003,
+  effect = c(-0.20, -0.05, 0.10), variance = c(0.04, 0.05, 0.06)
+)
+diagnostic <- validate_stream_data(
+  dat, yi = "effect", vi = "variance", date = "year",
+  study_id = "study", measure = "RR"
+)
+diagnostic$valid
+}
