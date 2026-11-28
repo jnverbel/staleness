@@ -564,7 +564,7 @@ On 560 pairs in 483 reviews:
 | `barrowman` | 0.33 | 0.04 [0.00–0.11] | 0.94 | 4.8% of 62 |
 
 † `ottawa` shares logic with a conclusion-change outcome and is flagged
-contaminated throughout, as it is elsewhere in the package. Its is the most
+contaminated throughout, as it is elsewhere in the package. It is the most
 favourable row and the least informative one.
 
 §7 of the protocol required a sensitivity and specificity of 0.60 with both
