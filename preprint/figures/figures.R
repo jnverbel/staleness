@@ -86,7 +86,7 @@ fig1 <- function(type) {
   }
   legend(0.405, 3.55, bty = "n", cex = 0.85, text.col = ink,
          title = "Update moves RR by", title.col = ink, title.adj = 0,
-         legend = sprintf("%.2f (fires once prior RR > %.2f)", deltas, 1 - 2 * deltas),
+         legend = sprintf("%.2f (fires once prior RR \u2265 %.2f)", deltas, 1 - 2 * deltas),
          col = col_d, pch = pch_d, lwd = 2, seg.len = 1.6)
   box(col = ink2, bty = "l")
   invisible(path)
@@ -104,7 +104,7 @@ arm_b_rows <- function() {
   prev <- read_out("posthoc-prevalence.json")
   post <- read_out("posthoc-sensitivity.json")
   analyses <- list(
-    list(label = "Pre-specified (52% prevalence)", src = conf$primary),
+    list(label = "Pre-specified primary (52%)", src = conf$primary),
     list(label = "Prevalence corrected (23%)", src = prev$result),
     list(label = "P1 strict Ottawa domain", src = post$P1_strict_ottawa_domain),
     list(label = "P2 text-only outcome", src = post$P2_pure_text_score),
@@ -140,7 +140,7 @@ fig2 <- function(type, rows) {
   offset <- c(rcma = 0.22, ottawa = 0, barrowman = -0.22)
   y_of <- function(order, det) (n_a - order + 1) + offset[[det]]
 
-  plot(NA, xlim = c(0, 0.7), ylim = c(0.5, n_a + 0.5), xaxs = "i", yaxs = "i",
+  plot(NA, xlim = c(-0.012, 0.7), ylim = c(0.5, n_a + 0.5), xaxs = "i", yaxs = "i",
        xlab = "Sensitivity (95% CI)", ylab = "", axes = FALSE)
   abline(v = seq(0.1, 0.5, by = 0.1), col = grid_col, lwd = 1)
   abline(h = n_a - 0.5, col = ink2, lwd = 1, lty = 3)

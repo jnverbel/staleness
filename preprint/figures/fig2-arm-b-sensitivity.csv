@@ -1,7 +1,7 @@
 "analysis","order","detector","sens","lo","hi","n_events","n_answered","n_pairs"
-"Pre-specified (52% prevalence)",1,"rcma",0.02518,0.007605,0.045936,278,541,560
-"Pre-specified (52% prevalence)",1,"ottawa",0.106719,0.067194,0.147983,253,499,560
-"Pre-specified (52% prevalence)",1,"barrowman",0.044444,0,0.111111,45,62,560
+"Pre-specified primary (52%)",1,"rcma",0.02518,0.007605,0.045936,278,541,560
+"Pre-specified primary (52%)",1,"ottawa",0.106719,0.067194,0.147983,253,499,560
+"Pre-specified primary (52%)",1,"barrowman",0.044444,0,0.111111,45,62,560
 "Prevalence corrected (23%)",2,"rcma",0.031746,0.007042,0.066667,126,541,560
 "Prevalence corrected (23%)",2,"ottawa",0.157895,0.095228,0.227284,114,499,560
 "Prevalence corrected (23%)",2,"barrowman",0.071429,0,0.178571,28,62,560
