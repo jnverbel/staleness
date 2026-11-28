@@ -2,7 +2,7 @@
 title: "Cinco señales publicadas para actualizar metanálisis, aplicadas y evaluadas: un estudio exploratorio y confirmatorio sobre cuándo funcionan y cuándo pueden usarse siquiera"
 author:
   - "Javier Núñez — Investigador independiente · ORCID: 0009-0003-9770-4986 · jnverbel@gmail.com"
-date: "27 de noviembre de 2026"
+date: "28 de noviembre de 2026"
 lang: es
 keywords: [actualización de revisiones sistemáticas, metanálisis, síntesis de evidencia, revisiones sistemáticas vivas, señales de vigilancia, reproducibilidad]
 ---
@@ -398,12 +398,14 @@ los cuatro ejemplos trabajados de los dos artículos.
 La corrección arrastra un hallazgo. El denominador `1 − RR_prev` tiende a cero
 a medida que el efecto previo se acerca a la ausencia de efecto, de modo que el
 criterio es inestable precisamente sobre los metanálisis nulos a los que el
-método apunta. Sobre evidencia simulada que **no contiene cambio alguno**, la
+método apunta (figura 1). Sobre evidencia simulada que **no contiene cambio alguno**, la
 señal de efecto dispara en el **64 % de las muestras bajo un efecto nulo** y en
 el **0 %** una vez que el efecto es real y preciso. Confirmado fuera de
 simulación en `metadat::dat.laopaiboon2015`, una revisión nula donde la
 especificidad de este detector cae a **0,14** mientras los otros cuatro se
 mantienen en 1,00.
+
+![**Figura 1.** El criterio de efecto de Ottawa tal como está escrito, `(1 - RR_new) / (1 - RR_prev)`, para una actualización que mueve el riesgo relativo combinado hacia el beneficio en una cantidad pequeña y fija *d*. El cociente vale `1 + d / (1 - RR_prev)`, así que entra en la zona de disparo (sombreada, al menos 1,5) en cuanto el previo queda a menos de *2d* de la ausencia de efecto: cuanto más débil el efecto previo, menor el cambio que lo dispara. Un movimiento igual en sentido contrario da `1 - d / (1 - RR_prev)` y cruza el límite inferior de 0,5 en el mismo punto. Generada por `preprint/figures/figures.R`.](figures/fig1-ottawa-ratio.png){alt="Gráfico de líneas del cociente de Ottawa frente al riesgo relativo combinado previo, de 0,4 a 1. Tres curvas, para actualizaciones que mueven el riesgo relativo en 0,02, 0,05 y 0,10, suben despacio desde poco más de 1 con un previo de 0,4 y luego con fuerza al acercarse a 1, y entran en la zona sombreada de disparo por encima de 1,5 con previos de 0,96, 0,90 y 0,80 respectivamente." width="100%"}
 
 Esto no es un artefacto de implementación; se sigue del criterio tal como está
 escrito. Explica además la comparación publicada: Ottawa marcó 34 de 80
@@ -667,7 +669,7 @@ aplican al diseño de los 560 pares, y ninguna rescata a ningún detector:
    pares `HR` donde solo su señal de significación podía hablar, **P1**) y
    eliminar `significance_flipped` y `direction_flipped` de `screen.score` para
    dejar un puntaje puramente textual (**P2**) arroja sensibilidades de
-   **0,031, 0,159 y 0,037**.
+   **0,032, 0,168 y 0,071** (P1) y **0,031, 0,159 y 0,037** (P2).
 3. *Eliminación completa del codificador de lenguaje y del umbral.* Definir el
    evento directamente por un cambio explícito del vocabulario controlado de
    Cochrane (`certainty_moved`, `no_evidence_flipped` o
@@ -688,8 +690,10 @@ aplican al diseño de los 560 pares, y ninguna rescata a ningún detector:
    0,209 [0,137–0,289] en `ottawa` (especificidad 0,836) y 0,022 [0,000–0,068]
    en `barrowman`**. Donde la estimación no se mueve, ningún disparador basado
    solo en ella puede hablar; donde entran ensayos nuevos y sí se mueve, estas
-   tres reglas siguen pasando por alto al menos cuatro de cada cinco cambios
-   editoriales.
+   tres reglas siguen pasando por alto casi cuatro de cada cinco cambios
+   editoriales (figura 2).
+
+![**Figura 2.** Brazo B: sensibilidad de los tres detectores basados en la estimación combinada, con los intervalos de confianza del 95 % guardados en las salidas congeladas, en el análisis primario preespecificado (sobre la línea punteada) y en cada análisis post hoc, frente a la meta preespecificada de 0,60. Ninguna estimación ni ningún límite superior la alcanza; la estimación más alta es la de `ottawa` en P4, 0,21 [0,09–0,35]. Datos: `corpus/data/confirmatory.json`, `posthoc-prevalence.json` y `posthoc-sensitivity.json`; generada por `preprint/figures/figures.R`.](figures/fig2-arm-b-sensitivity.png){alt="Gráfico de puntos con intervalos. Las filas son ocho análisis: el preespecificado y siete post hoc. En todas, los tres detectores, rcma, ottawa y barrowman, tienen sensibilidades entre 0 y 0,21, y todos los intervalos terminan por debajo de 0,36, muy a la izquierda de una línea vertical discontinua en la meta preespecificada de 0,60." width="100%"}
 
 # 6. Discusión
 
@@ -823,8 +827,8 @@ primera implementación abierta de las cinco señales estadísticas publicadas
 6.686 actualizaciones de revisiones Cochrane. Mostramos que dos métodos no
 pueden aplicarse en el 91 % de los cortes históricos, otros dos descansan en
 cantidades algebraicamente inestables o estadísticamente inválidas, y los
-disparadores resumidos omiten al menos cuatro quintas partes de los cambios
-registrados de conclusión, estableciendo un banco abierto para métodos futuros.
+disparadores resumidos omiten más de tres cuartas partes de los cambios
+registrados de conclusión en todos los análisis, estableciendo un banco abierto para métodos futuros.
 
 # Declaraciones
 
