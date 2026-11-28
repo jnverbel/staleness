@@ -1,0 +1,25 @@
+"analysis","order","detector","sens","lo","hi","n_events","n_answered","n_pairs"
+"Pre-specified (52% prevalence)",1,"rcma",0.02518,0.007605,0.045936,278,541,560
+"Pre-specified (52% prevalence)",1,"ottawa",0.106719,0.067194,0.147983,253,499,560
+"Pre-specified (52% prevalence)",1,"barrowman",0.044444,0,0.111111,45,62,560
+"Prevalence corrected (23%)",2,"rcma",0.031746,0.007042,0.066667,126,541,560
+"Prevalence corrected (23%)",2,"ottawa",0.157895,0.095228,0.227284,114,499,560
+"Prevalence corrected (23%)",2,"barrowman",0.071429,0,0.178571,28,62,560
+"P1 strict Ottawa domain",3,"rcma",0.031746,0.007042,0.066667,126,541,560
+"P1 strict Ottawa domain",3,"ottawa",0.168224,0.100839,0.243716,107,467,560
+"P1 strict Ottawa domain",3,"barrowman",0.071429,0,0.178571,28,62,560
+"P2 text-only outcome",4,"rcma",0.031496,0.007194,0.067168,127,541,560
+"P2 text-only outcome",4,"ottawa",0.158879,0.093017,0.23301,107,467,560
+"P2 text-only outcome",4,"barrowman",0.037037,0,0.121307,27,62,560
+"P3 Cochrane vocabulary, no LLM",5,"rcma",0.021277,0,0.069778,47,541,560
+"P3 Cochrane vocabulary, no LLM",5,"ottawa",0.095238,0.020823,0.190502,42,467,560
+"P3 Cochrane vocabulary, no LLM",5,"barrowman",0,0,0,10,62,560
+"P4 trials added",6,"rcma",0.039216,0,0.103466,51,98,99
+"P4 trials added",6,"ottawa",0.214286,0.093023,0.351351,42,81,99
+"P4 trials added",6,"barrowman",0.0625,0,0.214286,16,24,99
+"P5 all abstract outcomes",7,"rcma",0.050157,0.028571,0.073967,319,891,933
+"P5 all abstract outcomes",7,"ottawa",0.17193,0.130147,0.216783,285,794,933
+"P5 all abstract outcomes",7,"barrowman",0.037975,0,0.0875,79,159,933
+"P5b all outcomes, trials added",8,"rcma",0.029851,0.006848,0.06108,134,215,230
+"P5b all outcomes, trials added",8,"ottawa",0.208696,0.137242,0.289256,115,188,230
+"P5b all outcomes, trials added",8,"barrowman",0.021739,0,0.068182,46,72,230
