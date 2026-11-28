@@ -1,3 +1,10 @@
+## Resubmission
+
+This is a resubmission. In response to the incoming check, the relative link
+`corpus/RESULTS.md` in `README.md`, which pointed to a directory excluded from
+the package build, now points to the file in the public repository by its full
+URL.
+
 ## Submission
 
 This is a new submission.
@@ -24,7 +31,7 @@ raised rather than sending an API that would have to change immediately.
 0 errors | 0 warnings | 1 note
 
 The note is `New submission` from the incoming-feasibility check, and it is
-the only one: verified on a public repository with a full `--as-cran` run
+the only one in the resubmitted package: verified on a public repository with a full `--as-cran` run
 including the PDF manual, and on win-builder under both R-release and R-devel.
 Those two logs differ only in timing — tests 229s against 328s — with no
 difference in any check result.

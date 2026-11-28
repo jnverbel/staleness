@@ -30,7 +30,7 @@ carry a changed conclusion depending on whether the outcome is read off
 Cochrane's controlled vocabulary alone or off the calibrated text screen. None
 comes near the 0.60 sensitivity the protocol asked for under any labelling.
 The result, including a defect in its pre-specified outcome threshold and a
-six-arm post-hoc audit, is in [`corpus/RESULTS.md`](corpus/RESULTS.md).
+six-arm post-hoc audit, is in [`corpus/RESULTS.md`](https://github.com/jnverbel/staleness/blob/main/corpus/RESULTS.md).
 
 **And even where the estimate can move, the detectors barely stir.** Within the
 560 pre-specified pairs — selected by matching the first reported abstract
