@@ -252,12 +252,14 @@ mismo desenlace. Exigimos la misma medida de efecto y una similitud textual de
 al menos 0,80 entre las palabras que preceden a cada estimación; 746 pares lo
 cumplen, de los cuales 560 llevan además conclusiones en ambos extremos.
 
-Nada del brazo B toca cochranelibrary.com. Toda la entrada la sirven Europe
-PMC o Crossref bajo sus términos normales, así que cualquiera puede reconstruir
-el corpus sin suscripción: `corpus/01-harvest.py` lo vuelve a cosechar, y todo lo
-que se deriva de él —las salidas congeladas y la clave de codificación— se
-deposita con este artículo. Los registros cosechados no, porque reproducen
-textualmente pasajes de Cochrane.
+Nada del brazo B toca cochranelibrary.com. Toda la entrada la sirve Europe PMC
+bajo sus términos normales, así que cualquiera puede reconstruir el corpus sin
+suscripción: de `corpus/01-harvest.py` a `corpus/03-screen.py` lo regeneran,
+aunque las cifras se mueven a medida que Cochrane publica versiones nuevas, y
+`key.json` fija los 120 pares codificados. Las salidas del corpus —los
+resultados congelados confirmatorio y post hoc y la clave de codificación— están
+en el repositorio. Los registros cosechados y los archivos intermedios que se
+construyen con ellos no, porque reproducen textualmente pasajes de Cochrane.
 
 ## 3.4 El brazo B está retenido para los detectores, y no para el cribado
 
@@ -801,11 +803,11 @@ ciegos de la submuestra de calibración de 120 pares
 estrato y puntaje del cribado de cada par codificado
 (`corpus/data/coding/key.json`)— se publican, porque una única pasada de un
 modelo de lenguaje no puede regenerarse. La hoja de codificación (`blind.txt`)
-no se redistribuye, porque reproduce textualmente conclusiones de Cochrane; se
-reconstruye a partir de la clave con los registros públicos de Cochrane y Europe
-PMC. La integración
-continua corre en ocho plataformas, de R 4.2.3 a R-devel, con 1.413
-comprobaciones del paquete y 38 del corpus. El brazo A lo regenera
+no se redistribuye, porque reproduce textualmente conclusiones de Cochrane;
+puede reconstruirse a mano a partir de la clave y de los registros de Europe PMC
+que cosecha `corpus/01-harvest.py`. La integración continua corre en ocho plataformas, de R 4.2.3 a R-devel, con 1.413
+comprobaciones del paquete y 38 del corpus (25, con dos omitidas, sin los
+datos cosechados). El brazo A lo regenera
 `inst/applicability/applicability.R`, las figuras de calibración
 `inst/calibration/calibration.R`, y el brazo B los guiones de `corpus/`. La
 búsqueda fechada en CRAN que respalda el §1 está en `inst/cran-search/`.

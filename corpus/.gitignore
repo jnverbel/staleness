@@ -1,8 +1,8 @@
 data/*
 
-# ...except the two files that cannot be regenerated. PROTOCOL.md §8 allows one
+# ...except the outputs that cannot be regenerated. PROTOCOL.md §8 allows one
 # run, and 05-confirmatory.R enforces it by refusing to overwrite its output, so
-# these are the only copies that will ever exist. 12 KB against the 78 MB of
+# these are the only copies that will ever exist. A few KB against the 78 MB of
 # harvested versions that keep the rest of data/ out of here.
 #
 # `data/*` and not `data/`: git will not re-include a file whose parent
@@ -15,7 +15,8 @@ data/*
 # The blind coding behind the 52% working figure cannot be regenerated either: it
 # is one language-model pass, and the confirmatory threshold was fixed from it.
 # The codes and the key (review, versions, stratum, score) are published.
-# blind.txt is not: it is verbatim Cochrane conclusions, rebuilt from the key.
+# blind.txt is not: it is verbatim Cochrane conclusions; it can be rebuilt by
+# hand from the key and the harvested records.
 !data/coding/
 data/coding/*
 !data/coding/codes-claude.json
