@@ -51,45 +51,28 @@ reproducibilidad.
 
 # Puntos destacados
 
-## Qué se sabe ya
+## Lo que ya se sabe
 
-- Cinco señales estadísticas propuestas entre 1999 y 2007 buscan detectar cuándo
-  un metanálisis ha quedado desactualizado a partir de estimaciones resumidas o
-  acumuladas, y se compararon una sola vez en 2012 sobre 80 revisiones Cochrane
-  no significativas (Kappa = 0,14).
-- Los programas operativos de vigilancia y las listas de consenso tratan el
-  cambio cuantitativo como una entrada más junto al juicio clínico, los daños
-  emergentes y la certeza de la evidencia, pero no existía software abierto para
-  auditar cómo se comportan en la práctica esos disparadores estadísticos.
+- Cinco señales estadísticas para detectar metanálisis desactualizados se
+  publicaron entre 1999 y 2007 y se compararon una sola vez, en 80 revisiones
+  Cochrane no significativas (Kappa = 0,14); no existía software abierto para
+  repetir esa comparación.
 
-## Qué aporta este estudio
+## Lo nuevo
 
-- Entregamos `staleness`, la primera implementación abierta en R y banco de
-  evaluación retrospectiva de las cinco señales publicadas, construida sobre
-  `metafor` y diseñada para separar inaplicabilidad de dominio, veredictos
-  negativos y circularidad con el criterio evaluado.
-- Dos señales (`barrowman` y `simulation`) no están definidas en el 91 % de los
-  cortes históricos no preseleccionados porque el metanálisis previo ya es
-  significativo; el cociente de reducción relativa del riesgo de Ottawa diverge
-  cerca del nulo (64 % de falsas alarmas en series nulas sin cambio); y la
-  pendiente acumulada de Mullen carece de distribución nula válida (69,7 % de
-  falsas alarmas).
-- En una evaluación confirmatoria preespecificada de 560 pares de actualización
-  Cochrane —reforzada por una auditoría *post hoc* de seis brazos con desenlace
-  libre de modelos de lenguaje (prevalencia de 8,6 %), 933 pares multi-desenlace
-  y 230 actualizaciones con ensayos nuevos— los tres detectores resumidos
-  disparan en 1,5 %–6,2 % de los pares y nunca superan 0,21 de sensibilidad.
+- `staleness`, una implementación abierta en R de las cinco, muestra que dos no
+  pueden aplicarse en el 91 % de los cortes históricos, que el cociente de
+  Ottawa diverge cerca del nulo y que la pendiente de Mullen carece de
+  distribución nula válida.
+- En una evaluación preespecificada de 560 pares de versiones Cochrane y una
+  auditoría post hoc de seis brazos, los tres detectores basados en la
+  estimación nunca superan una sensibilidad de 0,21 frente a una meta de 0,60.
 
-## Impacto potencial para los lectores de *Research Synthesis Methods*
+## Impacto potencial para los lectores de Research Synthesis Methods
 
-- Los grupos de revisión y desarrolladores de guías no deben apoyarse en
-  disparadores aislados del efecto combinado para priorizar actualizaciones; la
-  vigilancia cuantitativa requiere combinar crecimiento de estudios e
-  información con señales clínicas cualitativas y de certeza GRADE.
-- Quienes propongan nuevas reglas de actualización disponen ahora de un paquete
-  de referencia en R, una serie longitudinal de prueba y un corpus reconstruible de
-  actualizaciones Cochrane para calibrar señales candidatas sin sesgo de mirada
-  al futuro ni circularidad.
+- Los disparadores basados solo en la estimación combinada no deberían decidir
+  cuándo actualizar una revisión; la vigilancia debe sopesar también los
+  estudios nuevos, los daños y la certeza de la evidencia.
 
 ---
 

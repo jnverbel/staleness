@@ -46,42 +46,24 @@ reviews; surveillance signals; evidence synthesis; reproducibility.
 
 ## What is already known
 
-- Five statistical signals proposed between 1999 and 2007 aim to detect when a
-  meta-analysis has gone out of date from summary or cumulative estimates, and
-  were compared side by side once in 2012 on 80 non-significant Cochrane
-  reviews (Kappa = 0.14).
-- Agency surveillance programmes and consensus updating checklists treat
-  quantitative shifts as one input alongside clinical judgement, emerging harms
-  and certainty of evidence, yet no open software existed to audit how the
-  standalone statistical triggers behave across real update histories.
+- Five statistical signals for detecting out-of-date meta-analyses were
+  published in 1999–2007 and compared once, on 80 non-significant Cochrane
+  reviews (Kappa = 0.14); no open software existed to repeat that comparison.
 
 ## What is new
 
-- We provide `staleness`, the first open-source R implementation and
-  backtesting harness for all five published signals, built on `metafor` and
-  separating domain inapplicability from negative verdicts and target
-  circularity.
-- Two signals (`barrowman` and `simulation`) are undefined on 91% of unselected
-  historical cuts because the prior meta-analysis is already significant;
-  Ottawa's risk-reduction ratio diverges near the null (64% false-alarm rate on
-  unchanging null series); and Mullen's cumulative slope has no valid null
-  distribution (69.7% false-alarm rate).
-- In a pre-specified confirmatory evaluation of 560 Cochrane update pairs —
-  reinforced by a six-arm post-hoc audit covering a language-model-free
-  Cochrane-vocabulary outcome (8.6% prevalence), 933 multi-outcome pairs and
-  230 updates with added trials — the three summary-level detectors fire on
-  1.5%–6.2% of pairs and never exceed 0.21 sensitivity.
+- `staleness`, an open R implementation of all five, shows that two cannot be
+  applied in 91% of historical cuts, that Ottawa's ratio diverges near the null
+  and that Mullen's slope has no valid null distribution.
+- In a pre-specified evaluation of 560 Cochrane update pairs and a six-arm
+  post-hoc audit, the three estimate-based detectors never exceed 0.21
+  sensitivity against a 0.60 bar.
 
 ## Potential impact for Research Synthesis Methods readers
 
-- Review groups and guideline developers should not rely on standalone
-  pooled-estimate triggers to triage reviews for updating; quantitative
-  surveillance must incorporate study and information growth alongside
-  qualitative clinical and GRADE-certainty signals.
-- Methodologists proposing new updating rules gain a reproducible R benchmark
-  suite, longitudinal testbed and rebuildable Cochrane update corpus against which
-  candidate signals can be calibrated without look-ahead bias or definitional
-  circularity.
+- Standalone pooled-estimate triggers should not decide when a review needs
+  updating; surveillance must also weigh new studies, harms and certainty of
+  evidence.
 
 ---
 
