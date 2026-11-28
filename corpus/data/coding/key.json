@@ -1,0 +1,962 @@
+[
+ {
+  "n": 1,
+  "review_id": "CD010693",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.656
+ },
+ {
+  "n": 2,
+  "review_id": "CD000214",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 2.818
+ },
+ {
+  "n": 3,
+  "review_id": "CD008445",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 2.958
+ },
+ {
+  "n": 4,
+  "review_id": "CD007239",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 5,
+  "review_id": "CD000215",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 6,
+  "review_id": "CD009498",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 7,
+  "review_id": "CD003519",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.984
+ },
+ {
+  "n": 8,
+  "review_id": "CD013398",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 9,
+  "review_id": "CD004982",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "bajo",
+  "score": 0.348
+ },
+ {
+  "n": 10,
+  "review_id": "CD011644",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 11,
+  "review_id": "CD001919",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 3.656
+ },
+ {
+  "n": 12,
+  "review_id": "CD006275",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.908
+ },
+ {
+  "n": 13,
+  "review_id": "CD008989",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 2.74
+ },
+ {
+  "n": 14,
+  "review_id": "CD001838",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.788
+ },
+ {
+  "n": 15,
+  "review_id": "CD008500",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.78
+ },
+ {
+  "n": 16,
+  "review_id": "CD001139",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 3.476
+ },
+ {
+  "n": 17,
+  "review_id": "CD000490",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.698
+ },
+ {
+  "n": 18,
+  "review_id": "CD001324",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "bajo",
+  "score": 0.012
+ },
+ {
+  "n": 19,
+  "review_id": "CD009672",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.834
+ },
+ {
+  "n": 20,
+  "review_id": "CD006304",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 1.0
+ },
+ {
+  "n": 21,
+  "review_id": "CD005455",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.446
+ },
+ {
+  "n": 22,
+  "review_id": "CD004851",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.906
+ },
+ {
+  "n": 23,
+  "review_id": "CD006260",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.024
+ },
+ {
+  "n": 24,
+  "review_id": "CD000341",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 25,
+  "review_id": "CD012152",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 4.714
+ },
+ {
+  "n": 26,
+  "review_id": "CD005517",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.204
+ },
+ {
+  "n": 27,
+  "review_id": "CD002811",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 2.734
+ },
+ {
+  "n": 28,
+  "review_id": "CD005056",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.692
+ },
+ {
+  "n": 29,
+  "review_id": "CD010260",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.706
+ },
+ {
+  "n": 30,
+  "review_id": "CD004780",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 4.144
+ },
+ {
+  "n": 31,
+  "review_id": "CD000230",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "alto",
+  "score": 2.912
+ },
+ {
+  "n": 32,
+  "review_id": "CD002053",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.256
+ },
+ {
+  "n": 33,
+  "review_id": "CD001876",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.948
+ },
+ {
+  "n": 34,
+  "review_id": "CD003916",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.26
+ },
+ {
+  "n": 35,
+  "review_id": "CD001233",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.92
+ },
+ {
+  "n": 36,
+  "review_id": "CD008350",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 2.958
+ },
+ {
+  "n": 37,
+  "review_id": "CD001904",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.7
+ },
+ {
+  "n": 38,
+  "review_id": "CD004868",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 39,
+  "review_id": "CD013267",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 2.29
+ },
+ {
+  "n": 40,
+  "review_id": "CD004014",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "alto",
+  "score": 2.984
+ },
+ {
+  "n": 41,
+  "review_id": "CD003262",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 3.47
+ },
+ {
+  "n": 42,
+  "review_id": "CD005258",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.764
+ },
+ {
+  "n": 43,
+  "review_id": "CD001894",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.932
+ },
+ {
+  "n": 44,
+  "review_id": "CD003756",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.904
+ },
+ {
+  "n": 45,
+  "review_id": "CD012595",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.586
+ },
+ {
+  "n": 46,
+  "review_id": "CD004434",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "medio",
+  "score": 1.922
+ },
+ {
+  "n": 47,
+  "review_id": "CD002042",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.23
+ },
+ {
+  "n": 48,
+  "review_id": "CD001059",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "alto",
+  "score": 7.434
+ },
+ {
+  "n": 49,
+  "review_id": "CD008407",
+  "from_version": 1,
+  "to_version": 2,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 50,
+  "review_id": "CD009749",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 6.338
+ },
+ {
+  "n": 51,
+  "review_id": "CD005133",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.71
+ },
+ {
+  "n": 52,
+  "review_id": "CD003034",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.848
+ },
+ {
+  "n": 53,
+  "review_id": "CD003195",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.854
+ },
+ {
+  "n": 54,
+  "review_id": "CD002053",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 2.9
+ },
+ {
+  "n": 55,
+  "review_id": "CD006911",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.038
+ },
+ {
+  "n": 56,
+  "review_id": "CD005351",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.92
+ },
+ {
+  "n": 57,
+  "review_id": "CD006237",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.962
+ },
+ {
+  "n": 58,
+  "review_id": "CD000197",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.782
+ },
+ {
+  "n": 59,
+  "review_id": "CD006649",
+  "from_version": 6,
+  "to_version": 7,
+  "stratum": "bajo",
+  "score": 0.574
+ },
+ {
+  "n": 60,
+  "review_id": "CD004905",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.358
+ },
+ {
+  "n": 61,
+  "review_id": "CD005158",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 2.278
+ },
+ {
+  "n": 62,
+  "review_id": "CD010333",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 63,
+  "review_id": "CD009577",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.524
+ },
+ {
+  "n": 64,
+  "review_id": "CD012595",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 2.438
+ },
+ {
+  "n": 65,
+  "review_id": "CD006832",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.74
+ },
+ {
+  "n": 66,
+  "review_id": "CD005074",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 4.334
+ },
+ {
+  "n": 67,
+  "review_id": "CD005289",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.956
+ },
+ {
+  "n": 68,
+  "review_id": "CD004289",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.914
+ },
+ {
+  "n": 69,
+  "review_id": "CD015395",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.874
+ },
+ {
+  "n": 70,
+  "review_id": "CD006257",
+  "from_version": 1,
+  "to_version": 2,
+  "stratum": "alto",
+  "score": 2.876
+ },
+ {
+  "n": 71,
+  "review_id": "CD005231",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.384
+ },
+ {
+  "n": 72,
+  "review_id": "CD005947",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 1.2
+ },
+ {
+  "n": 73,
+  "review_id": "CD004985",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.114
+ },
+ {
+  "n": 74,
+  "review_id": "CD003842",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.446
+ },
+ {
+  "n": 75,
+  "review_id": "CD002798",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 76,
+  "review_id": "CD011424",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 77,
+  "review_id": "CD007480",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.006
+ },
+ {
+  "n": 78,
+  "review_id": "CD000280",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 79,
+  "review_id": "CD008684",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 6.312
+ },
+ {
+  "n": 80,
+  "review_id": "CD007952",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 4.492
+ },
+ {
+  "n": 81,
+  "review_id": "CD000515",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.876
+ },
+ {
+  "n": 82,
+  "review_id": "CD012345",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.156
+ },
+ {
+  "n": 83,
+  "review_id": "CD010216",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "medio",
+  "score": 1.204
+ },
+ {
+  "n": 84,
+  "review_id": "CD001689",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 3.322
+ },
+ {
+  "n": 85,
+  "review_id": "CD003662",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 3.436
+ },
+ {
+  "n": 86,
+  "review_id": "CD005415",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.934
+ },
+ {
+  "n": 87,
+  "review_id": "CD004877",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.64
+ },
+ {
+  "n": 88,
+  "review_id": "CD003769",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.362
+ },
+ {
+  "n": 89,
+  "review_id": "CD006466",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.166
+ },
+ {
+  "n": 90,
+  "review_id": "CD009058",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.968
+ },
+ {
+  "n": 91,
+  "review_id": "CD015056",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.096
+ },
+ {
+  "n": 92,
+  "review_id": "CD012131",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.684
+ },
+ {
+  "n": 93,
+  "review_id": "CD001019",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.942
+ },
+ {
+  "n": 94,
+  "review_id": "CD003007",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.204
+ },
+ {
+  "n": 95,
+  "review_id": "CD007585",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 96,
+  "review_id": "CD008815",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.882
+ },
+ {
+  "n": 97,
+  "review_id": "CD006945",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.642
+ },
+ {
+  "n": 98,
+  "review_id": "CD006781",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 99,
+  "review_id": "CD005436",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 1.666
+ },
+ {
+  "n": 100,
+  "review_id": "CD002911",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 2.904
+ },
+ {
+  "n": 101,
+  "review_id": "CD003281",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 2.694
+ },
+ {
+  "n": 102,
+  "review_id": "CD006650",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "alto",
+  "score": 3.448
+ },
+ {
+  "n": 103,
+  "review_id": "CD004318",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 104,
+  "review_id": "CD004121",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 2.972
+ },
+ {
+  "n": 105,
+  "review_id": "CD007337",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.918
+ },
+ {
+  "n": 106,
+  "review_id": "CD011968",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 2.242
+ },
+ {
+  "n": 107,
+  "review_id": "CD005043",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 3.352
+ },
+ {
+  "n": 108,
+  "review_id": "CD003935",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "bajo",
+  "score": 0.0
+ },
+ {
+  "n": 109,
+  "review_id": "CD015112",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.4
+ },
+ {
+  "n": 110,
+  "review_id": "CD007689",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "alto",
+  "score": 3.14
+ },
+ {
+  "n": 111,
+  "review_id": "CD003870",
+  "from_version": 5,
+  "to_version": 6,
+  "stratum": "alto",
+  "score": 2.956
+ },
+ {
+  "n": 112,
+  "review_id": "CD005523",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 2.838
+ },
+ {
+  "n": 113,
+  "review_id": "CD001241",
+  "from_version": 7,
+  "to_version": 8,
+  "stratum": "medio",
+  "score": 2.55
+ },
+ {
+  "n": 114,
+  "review_id": "CD007689",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "alto",
+  "score": 2.828
+ },
+ {
+  "n": 115,
+  "review_id": "CD007057",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "bajo",
+  "score": 0.006
+ },
+ {
+  "n": 116,
+  "review_id": "CD006910",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 4.274
+ },
+ {
+  "n": 117,
+  "review_id": "CD005943",
+  "from_version": 4,
+  "to_version": 5,
+  "stratum": "alto",
+  "score": 4.396
+ },
+ {
+  "n": 118,
+  "review_id": "CD010373",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "medio",
+  "score": 2.19
+ },
+ {
+  "n": 119,
+  "review_id": "CD005595",
+  "from_version": 3,
+  "to_version": 4,
+  "stratum": "medio",
+  "score": 1.95
+ },
+ {
+  "n": 120,
+  "review_id": "CD011624",
+  "from_version": 2,
+  "to_version": 3,
+  "stratum": "alto",
+  "score": 4.832
+ }
+]
