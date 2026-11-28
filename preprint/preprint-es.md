@@ -257,7 +257,7 @@ bajo sus términos normales, así que cualquiera puede reconstruir el corpus sin
 suscripción: de `corpus/01-harvest.py` a `corpus/03-screen.py` lo regeneran,
 aunque las cifras se mueven a medida que Cochrane publica versiones nuevas, y
 `key.json` fija los 120 pares codificados. Las salidas del corpus —los
-resultados congelados confirmatorio y post hoc y la clave de codificación— están
+resultados congelados del análisis confirmatorio y de los análisis post hoc, y la clave de codificación— están
 en el repositorio. Los registros cosechados y los archivos intermedios que se
 construyen con ellos no, porque reproducen textualmente pasajes de Cochrane.
 
@@ -805,9 +805,10 @@ estrato y puntaje del cribado de cada par codificado
 modelo de lenguaje no puede regenerarse. La hoja de codificación (`blind.txt`)
 no se redistribuye, porque reproduce textualmente conclusiones de Cochrane;
 puede reconstruirse a mano a partir de la clave y de los registros de Europe PMC
-que cosecha `corpus/01-harvest.py`. La integración continua corre en ocho plataformas, de R 4.2.3 a R-devel, con 1.413
-comprobaciones del paquete y 38 del corpus (25, con dos omitidas, sin los
-datos cosechados). El brazo A lo regenera
+que cosecha `corpus/01-harvest.py`. La integración continua corre las 1.413
+comprobaciones del paquete en ocho plataformas, de R 4.2.3 a R-devel; las 38
+pruebas del corpus (`corpus/test_corpus.py`) se corren en local, 25 de ellas,
+con dos omitidas, sin los datos cosechados. El brazo A lo regenera
 `inst/applicability/applicability.R`, las figuras de calibración
 `inst/calibration/calibration.R`, y el brazo B los guiones de `corpus/`. La
 búsqueda fechada en CRAN que respalda el §1 está en `inst/cran-search/`.
