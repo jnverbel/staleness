@@ -87,7 +87,7 @@ reproducibilidad.
   vigilancia cuantitativa requiere combinar crecimiento de estudios e
   información con señales clínicas cualitativas y de certeza GRADE.
 - Quienes propongan nuevas reglas de actualización disponen ahora de un paquete
-  de referencia en R, una serie longitudinal de prueba y un corpus abierto de
+  de referencia en R, una serie longitudinal de prueba y un corpus reconstruible de
   actualizaciones Cochrane para calibrar señales candidatas sin sesgo de mirada
   al futuro ni circularidad.
 
@@ -253,8 +253,11 @@ al menos 0,80 entre las palabras que preceden a cada estimación; 746 pares lo
 cumplen, de los cuales 560 llevan además conclusiones en ambos extremos.
 
 Nada del brazo B toca cochranelibrary.com. Toda la entrada la sirven Europe
-PMC o Crossref bajo sus términos normales, que es lo que permite depositar el
-corpus junto a este artículo en vez de describirlo y no poder compartirlo.
+PMC o Crossref bajo sus términos normales, así que cualquiera puede reconstruir
+el corpus sin suscripción: `corpus/01-harvest.py` lo vuelve a cosechar, y todo lo
+que se deriva de él —las salidas congeladas y la clave de codificación— se
+deposita con este artículo. Los registros cosechados no, porque reproducen
+textualmente pasajes de Cochrane.
 
 ## 3.4 El brazo B está retenido para los detectores, y no para el cribado
 
@@ -792,7 +795,15 @@ conceptual `10.5281/zenodo.22050351` (`preprint-v1`: `10.5281/zenodo.22050352`;
 (`corpus/data/confirmatory.json`), el reanálisis de prevalencia
 (`corpus/06-posthoc-prevalence.R`) y la auditoría metodológica de seis brazos
 (`corpus/07-posthoc-sensitivity.R`, `corpus/data/posthoc-sensitivity.json`) se
-conservan por separado y son reproducibles desde el repositorio. La integración
+conservan por separado y son reproducibles desde el repositorio. Los códigos
+ciegos de la submuestra de calibración de 120 pares
+(`corpus/data/coding/codes-claude.json`) y su clave —revisión, par de versiones,
+estrato y puntaje del cribado de cada par codificado
+(`corpus/data/coding/key.json`)— se publican, porque una única pasada de un
+modelo de lenguaje no puede regenerarse. La hoja de codificación (`blind.txt`)
+no se redistribuye, porque reproduce textualmente conclusiones de Cochrane; se
+reconstruye a partir de la clave con los registros públicos de Cochrane y Europe
+PMC. La integración
 continua corre en ocho plataformas, de R 4.2.3 a R-devel, con 1.413
 comprobaciones del paquete y 38 del corpus. El brazo A lo regenera
 `inst/applicability/applicability.R`, las figuras de calibración
@@ -836,7 +847,10 @@ participantes humanos ni animales y no requirió aprobación de comité de étic
 por IA.** Como se documenta en los §§5.4 y 7, la submuestra de calibración de
 120 pares del brazo B (`corpus/data/coding/codes-claude.json`) se codificó en
 una única pasada ciega sobre `corpus/data/coding/blind.txt` mediante Anthropic
-Claude frente a las tres categorías de @french2005, y se contrastó contra un
+Claude, usado a través de Claude Code el 10 de agosto de 2026, frente a las tres
+categorías de @french2005; la versión exacta del modelo y el texto de la
+instrucción no se registraron en su momento. Los códigos se publican sin
+cambios. La codificación se contrastó contra un
 desenlace libre de modelos de lenguaje basado en el vocabulario controlado de
 Cochrane en `corpus/07-posthoc-sensitivity.R`. También se emplearon
 herramientas de IA generativa (Anthropic Claude y Google Gemini) durante la

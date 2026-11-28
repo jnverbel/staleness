@@ -6,8 +6,9 @@ the authors' conclusions change between one version and the next?
 This is what turns the package's evaluation from "agreed with a stated
 criterion" into "predicted what the review team did". Everything here comes
 from Europe PMC's open REST API. Nothing touches cochranelibrary.com, so the
-corpus does not depend on anyone's subscription and can be deposited with the
-paper.
+corpus does not depend on anyone's subscription and anyone can rebuild it. The
+harvested records are not committed, because they carry Cochrane text verbatim;
+the frozen outputs and the coding key are.
 
 ## Why the version chain needs no lookup
 

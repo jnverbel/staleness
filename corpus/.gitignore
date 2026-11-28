@@ -11,3 +11,12 @@ data/*
 !data/confirmatory.json
 !data/posthoc-prevalence.json
 !data/posthoc-sensitivity.json
+
+# The blind coding behind the 52% working figure cannot be regenerated either: it
+# is one language-model pass, and the confirmatory threshold was fixed from it.
+# The codes and the key (review, versions, stratum, score) are published.
+# blind.txt is not: it is verbatim Cochrane conclusions, rebuilt from the key.
+!data/coding/
+data/coding/*
+!data/coding/codes-claude.json
+!data/coding/key.json
