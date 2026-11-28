@@ -30,7 +30,7 @@ authors:
     affiliation: "Independent researcher"
     orcid: "https://orcid.org/0009-0003-9770-4986"
 version: 0.2.0
-date-released: "2026-08-09"
+date-released: "2026-11-27"
 license: MIT
 repository-code: "https://github.com/jnverbel/staleness"
 url: "https://github.com/jnverbel/staleness"
@@ -48,7 +48,7 @@ keywords:
 # `unpublished` -- so `article` carries it and `notes` says what it really is.
 preferred-citation:
   type: article
-  title: "Five published signals for updating meta-analyses, applied and evaluated: an exploratory study of when they can be used at all"
+  title: "Five published signals for updating meta-analyses, applied and evaluated: an exploratory and confirmatory study of when they work and when they can be used at all"
   authors:
     - family-names: "Núñez"
       given-names: "Javier"
@@ -56,12 +56,12 @@ preferred-citation:
       affiliation: "Independent researcher"
       orcid: "https://orcid.org/0009-0003-9770-4986"
   year: 2026
-  month: 8
+  month: 11
   publisher:
     name: "Zenodo"
-  doi: "10.5281/zenodo.22050352"
-  url: "https://doi.org/10.5281/zenodo.22050352"
-  notes: "Preprint. Not peer reviewed. 10.5281/zenodo.22050351 is the concept DOI and always resolves to the latest version."
+  doi: "10.5281/zenodo.22050351"
+  url: "https://doi.org/10.5281/zenodo.22050351"
+  notes: "Preprint. Not peer reviewed. 10.5281/zenodo.22050351 is the concept DOI resolving to the latest version (v1: 10.5281/zenodo.22050352; v2: 10.5281/zenodo.22057504)."
 references:
   - type: article
     title: "How quickly do systematic reviews go out of date? A survival analysis"

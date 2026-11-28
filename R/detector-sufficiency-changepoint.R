@@ -456,6 +456,10 @@ stability_shift_at <- function(yi, vi) {
 #'
 #' @param prev An `rma.uni` object, the meta-analysis as previously published.
 #' @param new_ma An `rma.uni` object refitted with the new evidence included.
+#'   It must be on the same `measure` as `prev`. When called directly rather
+#'   than through [evidence_stream()] and [check_currency()], the rows inside
+#'   `new_ma` must be ordered chronologically: the change-point statistic reads
+#'   splits in input order.
 #' @param min_k Minimum number of studies in `new_ma`. Below this the
 #'   stability test is meaningless: an order-permutation null needs enough
 #'   orderings to have a distribution.
@@ -504,6 +508,7 @@ sufficiency_changepoint <- function(prev, new_ma, min_k = 5,
                                     n_perm = 999, seed = 20260807) {
   check_rma_uni(prev, "prev")
   check_rma_uni(new_ma, "new_ma")
+  check_same_measure(prev, new_ma)
   check_count(min_k, "min_k")
   check_probability(alpha_stability, "alpha_stability")
   check_count(n_perm, "n_perm")

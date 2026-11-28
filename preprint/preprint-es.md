@@ -1,80 +1,121 @@
 ---
-title: "Cinco señales publicadas para actualizar metanálisis, aplicadas y evaluadas: un estudio exploratorio sobre cuándo pueden usarse siquiera"
-author: |
-  Javier Núñez\
-  \small Investigador independiente · ORCID [0009-0003-9770-4986](https://orcid.org/0009-0003-9770-4986) · jnverbel@gmail.com
-date: 2026-08-10
+title: "Cinco señales publicadas para actualizar metanálisis, aplicadas y evaluadas: un estudio exploratorio y confirmatorio sobre cuándo funcionan y cuándo pueden usarse siquiera"
+author:
+  - "Javier Núñez — Investigador independiente · ORCID: 0009-0003-9770-4986 · jnverbel@gmail.com"
+date: "27 de noviembre de 2026"
 lang: es
-keywords: [actualización de revisiones sistemáticas, metanálisis, síntesis de evidencia, metodología de la investigación, reproducibilidad]
+keywords: [actualización de revisiones sistemáticas, metanálisis, síntesis de evidencia, revisiones sistemáticas vivas, señales de vigilancia, reproducibilidad]
 ---
+
+**Título corto:** Evaluación de señales para actualizar metanálisis
 
 # Resumen
 
-**Antecedentes.** Entre 1999 y 2007 se publicaron cinco métodos estadísticos
-para decidir si una revisión sistemática ha quedado desactualizada. Se han
-ejecutado uno junto a otro exactamente una vez, sobre 80 revisiones Cochrane,
-donde dos no marcaron nada y los tres que sí discriminaron concordaron con un
-Kappa de 0,14. No parece existir ninguna implementación reutilizable de
-ninguno de ellos, de modo que la comparación no se ha repetido.
+**Antecedentes.** Entre 1999 y 2007 se publicaron cinco señales estadísticas
+para detectar revisiones sistemáticas desactualizadas, comparadas una junto a
+otra una sola vez sobre 80 revisiones Cochrane no significativas (Kappa = 0,14).
+No existía ninguna implementación reutilizable para repetir ni auditar esa
+comparación.
 
-**Métodos.** Implementamos los cinco en un paquete de R de código abierto y los
-aplicamos a evidencia histórica en dos brazos. El brazo A barre los 17
-metanálisis de la colección `metadat` que traen datos por estudio y años de
-publicación, y ejecuta los cinco detectores contra tres definiciones
-operativas de que la estimación combinada se ha movido. El brazo B reúne 6.686
-pares de versiones consecutivas de las 4.132 revisiones Cochrane con más de
-una versión, cosechadas de Europe PMC, y les adjunta el desenlace editorial
-registrado en las conclusiones de los autores de cada versión, lo que da
-soporte a los tres detectores que solo necesitan estimaciones combinadas.
+**Métodos.** Implementamos las cinco señales en el paquete abierto de R
+`staleness` y las evaluamos en dos brazos. El brazo A (exploratorio) reproduce
+los cinco detectores a lo largo de 185 cortes anuales de 17 metanálisis
+longitudinales de `metadat`. El brazo B (confirmatorio, bajo protocolo
+congelado) evalúa los tres detectores de estimación resumida sobre 560 pares
+consecutivos comparables de versiones Cochrane (extraídos de 6.686
+actualizaciones en Europe PMC) frente a cambios registrados de conclusión,
+seguido de una auditoría *post hoc* de seis brazos (933 pares multi-desenlace;
+230 con ensayos nuevos).
 
-**Resultados.** En el brazo A, 168 de 185 cortes (91 %) tenían un metanálisis
-previo ya significativo, de modo que `barrowman` y `simulation` —que exigen un
-previo no significativo— solo pudieron interrogarse en 4 y 5 de las 17
-revisiones. Esto era invisible para la comparación publicada porque su cohorte
-se seleccionó por no ser significativa. El criterio de efecto del método
-Ottawa es un cociente de reducciones relativas del riesgo cuyo denominador
-tiende a cero a medida que el efecto previo se acerca al nulo, así que dispara
-en el 64 % de las muestras que no contienen cambio alguno; su especificidad
-cae a 0,14 en una revisión nula donde los otros cuatro se mantienen en 1,00. La
-mitad de estabilidad del método de suficiencia se define como la pendiente de
-un ajuste por mínimos cuadrados sobre la serie acumulada de efectos; esa
-pendiente carece de distribución nula válida y disparó en 209 de 300 muestras
-de evidencia inmóvil. En el brazo B, 560 pares llevan a la vez una estimación
-combinada comparable y las conclusiones de los autores en ambos extremos; un
-cribado automático separa los cambios probables de conclusión con una razón de
-11,3 entre estratos.
+**Resultados.** En el brazo A, el 91 % de los cortes tenían un metanálisis
+previo ya significativo, dejando indefinidos los métodos de Barrowman y Sutton
+en 13 y 12 de las 17 revisiones. El cociente cuantitativo de Ottawa divide por
+la reducción relativa del riesgo previa, diverge cerca del nulo y dispara en el
+64 % de simulaciones nulas sin cambio (especificidad de 0,14 en una revisión
+nula). La pendiente acumulada de Mullen carece de distribución nula válida y
+disparó en 209 de 300 series sin cambio. En el brazo B, `rcma`, `ottawa` y
+`barrowman` dispararon en el 1,5 %, 6,2 % y 4,8 % de los pares respondidos; bajo
+etiquetados preespecificado, corregido por prevalencia, libre de modelos de
+lenguaje con vocabulario controlado de Cochrane (prevalencia de 8,6 %) y con
+crecimiento de ensayos, la sensibilidad nunca superó 0,21 frente a la meta de
+0,60.
 
-**Conclusiones.** Los cinco se reparten en dos clases de problema, y la
-distinción importa. Dos sencillamente no están definidos una vez que el
-metanálisis previo es significativo, que es el caso en el 91 % de los cortes
-aquí: eso es una restricción de dominio y no un defecto, pero significa que
-normalmente ni siquiera pueden interrogarse, y la única comparación publicada
-no pudo verlo porque su cohorte estaba seleccionada por la única condición bajo
-la cual sí pueden. Los otros dos fallos sí son defectos: un criterio es
-inestable por construcción justo en las revisiones a las que su método apunta,
-y un estadístico carece de distribución nula válida. Son hallazgos
-exploratorios sobre 17 revisiones sin conjunto retenido, contrastados contra
-objetivos operativos que observan el movimiento de la estimación combinada y no
-lo que ningún equipo de revisión hizo. El programa, los barridos y el corpus son
-reproducibles a partir de fuentes públicas.
+**Conclusiones.** Los disparadores aislados basados en el efecto combinado
+fallan por restricción de dominio, inestabilidad algebraica, distribución nula
+inválida e insensibilidad ante cambios cualitativos o de certeza. El programa,
+los barridos y el corpus son abiertamente reproducibles.
+
+**Palabras clave:** actualización de revisiones sistemáticas; metanálisis;
+revisiones sistemáticas vivas; señales de vigilancia; síntesis de evidencia;
+reproducibilidad.
+
+# Puntos destacados
+
+## Qué se sabe ya
+
+- Cinco señales estadísticas propuestas entre 1999 y 2007 buscan detectar cuándo
+  un metanálisis ha quedado desactualizado a partir de estimaciones resumidas o
+  acumuladas, y se compararon una sola vez en 2012 sobre 80 revisiones Cochrane
+  no significativas (Kappa = 0,14).
+- Los programas operativos de vigilancia y las listas de consenso tratan el
+  cambio cuantitativo como una entrada más junto al juicio clínico, los daños
+  emergentes y la certeza de la evidencia, pero no existía software abierto para
+  auditar cómo se comportan en la práctica esos disparadores estadísticos.
+
+## Qué aporta este estudio
+
+- Entregamos `staleness`, la primera implementación abierta en R y banco de
+  evaluación retrospectiva de las cinco señales publicadas, construida sobre
+  `metafor` y diseñada para separar inaplicabilidad de dominio, veredictos
+  negativos y circularidad con el criterio evaluado.
+- Dos señales (`barrowman` y `simulation`) no están definidas en el 91 % de los
+  cortes históricos no preseleccionados porque el metanálisis previo ya es
+  significativo; el cociente de reducción relativa del riesgo de Ottawa diverge
+  cerca del nulo (64 % de falsas alarmas en series nulas sin cambio); y la
+  pendiente acumulada de Mullen carece de distribución nula válida (69,7 % de
+  falsas alarmas).
+- En una evaluación confirmatoria preespecificada de 560 pares de actualización
+  Cochrane —reforzada por una auditoría *post hoc* de seis brazos con desenlace
+  libre de modelos de lenguaje (prevalencia de 8,6 %), 933 pares multi-desenlace
+  y 230 actualizaciones con ensayos nuevos— los tres detectores resumidos
+  disparan en 1,5 %–6,2 % de los pares y nunca superan 0,21 de sensibilidad.
+
+## Impacto potencial para los lectores de *Research Synthesis Methods*
+
+- Los grupos de revisión y desarrolladores de guías no deben apoyarse en
+  disparadores aislados del efecto combinado para priorizar actualizaciones; la
+  vigilancia cuantitativa requiere combinar crecimiento de estudios e
+  información con señales clínicas cualitativas y de certeza GRADE.
+- Quienes propongan nuevas reglas de actualización disponen ahora de un paquete
+  de referencia en R, una serie longitudinal de prueba y un corpus abierto de
+  actualizaciones Cochrane para calibrar señales candidatas sin sesgo de mirada
+  al futuro ni circularidad.
 
 ---
 
 # 1. Introducción
 
-Un metanálisis es una fotografía, no un hecho permanente. Alrededor de una
-cuarta parte de las revisiones sistemáticas quedan desactualizadas a los dos
-años de publicadas, y la mitad a los cinco y medio [@shojania2007]. Decidir
+Un metanálisis es una fotografía, no un hecho permanente. La evidencia se
+acumula de forma gradual y selectiva en el tiempo —mediante sesgo de retardo
+temporal clásico e inverso, patrones temporales no monótonos y ventanas
+anómalas localizadas [@xing2026]— y alrededor de una cuarta parte de las
+revisiones sistemáticas quedan desactualizadas a los dos años de publicadas, y
+la mitad a los cinco y medio [@shojania2007]. Decidir
 *cuándo* una revisión concreta necesita actualizarse sigue siendo en buena
-medida una cuestión de juicio, y la lista de comprobación de consenso para ese
-juicio [@garner2016] trata la estimación combinada como una entrada entre
-varias.
+medida una cuestión de juicio: los sistemas operativos de vigilancia de
+agencias combinan búsquedas abreviadas y revisión clínica experta con señales
+cuantitativas [@chung2012; @ahmadzai2013], la lista de comprobación de consenso
+[@garner2016] trata la estimación combinada como una entrada entre varias, y
+las revisiones sistemáticas vivas [@elliott2014; @elliott2017] acompañan la
+vigilancia continua con fronteras secuenciales de control de error
+[@higgins2011; @wetterslev2008; @simmonds2017].
 
-Se han propuesto cinco métodos estadísticos para informar la parte
-cuantitativa de esa decisión, publicados entre 1999 y 2007: el metanálisis
-acumulativo recursivo [@ioannidis1999], los indicadores de suficiencia y
-estabilidad [@mullen2001], el criterio de razón de participantes de Barrowman
-[@barrowman2003], el método Ottawa [@shojania2007] y la simulación de potencia
+Antes de que maduraran esos marcos, se propusieron cinco señales estadísticas
+autónomas para informar la parte cuantitativa de esa decisión, publicadas entre
+1999 y 2007: el metanálisis acumulativo recursivo [@ioannidis1999;
+@ioannidis2001], los indicadores de suficiencia y estabilidad [@mullen2001], el
+criterio de razón de participantes de Barrowman [@barrowman2003], la mitad
+cuantitativa del método Ottawa [@shojania2007] y la simulación de potencia
 prospectiva [@sutton2007].
 
 Se han ejecutado uno junto a otro exactamente una vez. Pattanittum y
@@ -135,9 +176,14 @@ cifra del brazo A se genera y se enuncia sobre esas mismas 17.
 **Dos de los cinco detectores no son reproducciones literales.** La mitad de
 estabilidad del método de suficiencia se sustituye por un estadístico de punto
 de cambio, por las razones del §5.3, y la sustitución va en el nombre de la
-función. El detector de simulación simula efectos y no participantes, porque
-no hay datos a nivel de participante disponibles. Ambas desviaciones están
-medidas; ninguna está oculta.
+función. El detector de simulación simula efectos por estudio y no
+participantes individuales, siguiendo la operacionalización de potencia
+condicional del Apéndice S1 de @pattanittum2012 en lugar de la varianza
+predictiva completa de @sutton2007 y @higgins2009 (bajo la cual la varianza
+epistémica del metanálisis previo eleva la potencia hacia 1 ante ensayos
+futuros grandes incluso en un nulo exacto), y declina metanálisis previos de
+dos estudios donde una distribución *t* con `k - 1` grados de libertad degenera
+en una Cauchy. Ambas desviaciones están medidas; ninguna está oculta.
 
 **El brazo B no alcanza los datos por estudio.** El texto completo de Cochrane
 está tras un muro de pago, y las tablas de análisis están ausentes del texto
@@ -153,7 +199,11 @@ propiedad del acceso a los datos, no del diseño.
 
 Los cinco detectores están implementados en `staleness`, un paquete de R con
 licencia MIT construido enteramente sobre `metafor` [@viechtbauer2010] para el
-ajuste de modelos. Cada detector es una función pura con una firma común y
+ajuste de modelos. Las corrientes temporales de evidencia pueden construirse a
+partir de una tabla de estudios validada (`validate_stream_data()` y
+`stream_from_data()`, que imponen controles explícitos de procedencia y
+dependencia antes de ajustar) o de un modelo `rma.uni` existente
+(`evidence_stream()`). Cada detector es una función pura con una firma común y
 devuelve un veredicto, una señal y un registro de detalle. Un detector que no
 puede responder devuelve `not_applicable` y no `current`, de modo que
 abstenerse nunca se contabiliza como acierto.
@@ -250,11 +300,12 @@ dos análisis de sensibilidad preespecificados para su validación parcial, las
 exclusiones, la incertidumbre agrupada por revisión y —antes de ejecutar nada—
 qué contaría como resultado positivo, negativo e inconcluyente.
 
-**Esa evaluación no se reporta aquí.** El protocolo está congelado y sin
-ejecutar; ningún detector se ha corrido contra el brazo B. Está escrito de modo
-que el argumento de este artículo no dependa de cuál de los tres resultados
-ocurra, que es la condición bajo la cual vale la pena gastar evidencia
-retenida.
+Está escrito de modo que el argumento de este artículo no dependa de cuál de
+los tres resultados ocurra, que es la condición bajo la cual vale la pena
+gastar evidencia retenida. **Se ejecutó una sola vez el 2026-08-22, y el §5.6
+reporta el resultado** — junto con el defecto hallado después en su umbral de
+desenlace y una auditoría *post hoc* de seis brazos que somete a prueba cada
+supuesto del diseño.
 
 # 4. Reproducibilidad
 
@@ -265,10 +316,11 @@ originales **y reconstruye los estadísticos que fueron reemplazados**, de modo
 que el antes y el después puede volver a derivarse en lugar de aceptarse de
 palabra, y `corpus/` reconstruye el brazo B en unos diez minutos.
 
-El paquete lleva 1.176 pruebas y el corpus 35, con la prueba de mutación como
-estándar: para cada guarda, se modifica el código y se exige que la prueba se
-ponga en rojo. Se reporta porque detectó errores que la lectura no detectó,
-incluidos cuatro en la tubería del corpus descritos en el §5.5.
+El paquete lleva 1.413 comprobaciones de prueba y el corpus 38 pruebas, con la
+prueba de mutación como estándar: para cada guarda, se modifica el código y se
+exige que la prueba se ponga en rojo. Se reporta porque detectó errores que la
+lectura no detectó, incluidos cuatro en la tubería del corpus descritos en el
+§5.5.
 
 # 5. Resultados
 
@@ -436,12 +488,14 @@ así fuerza `unstable` «casi siempre a partir de `k` = 25 aproximadamente». No
 pudimos reproducir esas cifras. Una reimplementación independiente que coincide
 exactamente con el estadístico que envía el paquete en 200 entradas aleatorias,
 y que reproduce la fila de control sin atípico, devuelve entre 0,44 y 0,48 con
-`k` = 40 bajo todas las lecturas de «cinco errores estándar» que probamos, y se
-satura cerca de 0,55 incluso con veinte. La tabla documentada no tenía ningún
-guion generador en el repositorio, que es por lo que sobrevivió; las cifras de
-arriba sí lo tienen, y la afirmación cualitativa —que en la cola esto es en
-buena medida un detector de un solo atípico— sobrevive con ellas, mientras que
-la magnitud no.
+`k` = 40 cuando el último estudio se fija a cinco errores estándar de la media
+exacta (frente a 0,395 en `persistence.R`, que suma el desplazamiento de cinco
+errores estándar sobre la propia extracción normal de ese estudio), y se satura
+cerca de 0,55 incluso con veinte. La tabla documentada no tenía ningún guion
+generador en el repositorio, que es por lo que sobrevivió; las cifras de arriba
+sí lo tienen, y la afirmación cualitativa —que en la cola esto es en buena
+medida un detector de un solo atípico— sobrevive con ellas, mientras que la
+magnitud no.
 
 ### Una regla de persistencia arregla la mayor parte
 
@@ -480,9 +534,12 @@ Se aplicó a todos los pares un cribado que combina similitud textual con el
 vocabulario controlado de la propia Cochrane —los niveles de certeza de GRADE,
 los enunciados estandarizados de matización, y la aparición o desaparición de
 «evidencia insuficiente»—, y se extrajo una muestra de 120 estratificada a lo
-largo del rango de puntuación, codificada a ciegas contra la definición de
-French et al. [@french2005], para quienes una conclusión cambiada es la que
-«altera la sustancia o el significado de una sección o altera la
+largo del rango de puntuación, codificada en una única pasada ciega
+(`corpus/data/coding/blind.txt`, sin puntuación, banderas ni estrato visibles)
+mediante un modelo de lenguaje de gran tamaño (Anthropic Claude; salida
+archivada en `corpus/data/coding/codes-claude.json`) frente a las tres
+categorías de French et al. [@french2005], para quienes una conclusión cambiada
+es la que «altera la sustancia o el significado de una sección o altera la
 interpretación», con las reescrituras de estilo explícitamente excluidas.
 
 | Estrato | n | Mayor | Menor | Ninguno | % mayor (IC 95 %) |
@@ -497,21 +554,26 @@ cabeza del ordenamiento precisamente para que esto pudiera medirse: una
 muestra de los N primeros habría mostrado una tasa alta y no habría dicho nada
 sobre lo que el cribado deja pasar.
 
-**La tasa resultante del 52 % es seis veces el 9 % que French et al. midieron
-sobre 254 revisiones actualizadas, y la reportamos como cifra de trabajo antes
-que como hallazgo.** Hay cuatro explicaciones disponibles y ninguna ha sido
-comprobada. La mayor es probablemente la selección: el denominador de French
-son revisiones actualizadas, mientras que el nuestro son pares que llevan una
-estimación cuantitativa comparable en ambos extremos —una revisión que reporta
-un efecto combinable dos veces tiene algo que puede moverse, y una que dice
-«evidencia insuficiente» de principio a fin no—. La reestructuración de cómo
-Cochrane redacta sus conclusiones hacia 2011 es una segunda candidata, el
-mayor volumen del reporte moderno por desenlace una tercera, y un codificador
-único en lugar de dos investigadores humanos independientes una cuarta.
-Distinguir «los corpus difieren» de «el codificador es liberal» requiere o bien
-codificación humana de una submuestra, o bien acceso a la codificación
-original de French como patrón externo; ninguna de las dos está disponible
-todavía.
+**La tasa resultante del 52 % (sobre la población muestreada de 1.825 pares;
+23 % al reponderar sobre los 560 pares comparables) supera el 9 % que French et
+al. midieron sobre 254 revisiones actualizadas, y la reportamos como cifra de
+trabajo antes que como hallazgo.** Cuatro explicaciones están disponibles, y
+una auditoría objetiva en `corpus/07-posthoc-sensitivity.R` acota las dos
+principales. Primero pesa la selección: el denominador de French abarca todas
+las revisiones actualizadas, mientras que el conjunto muestreado exige un
+efecto extraíble en ambos extremos. Segundo, Cochrane reestructuró las
+conclusiones en torno a enunciados de certeza GRADE hacia 2011, y un único
+codificador basado en modelo de lenguaje sin doble revisión humana tiende a
+clasificar reescrituras amplias de plantilla como sustantivas: de los 63 pares
+codificados como `major`, 41 presentan un cambio explícito de escalón GRADE,
+evidencia insuficiente, dirección o significación, mientras que 20 son
+reescrituras amplias con similitud inferior a 0,50. Cuando se prescinde por
+completo del codificador automático y del umbral en favor de una regla objetiva
+basada únicamente en un cambio explícito del vocabulario controlado de Cochrane
+(`certainty_moved`, `no_evidence_flipped` o `no_difference_flipped`), la tasa
+de eventos en los 560 pares comparables es del **8,6 % (48/560)** —
+prácticamente idéntica al 9 % de French. Por ello evaluamos los detectores más
+abajo en ambos extremos de ese espectro.
 
 ## 5.5 Lo que las pruebas detectaron y la lectura no
 
@@ -550,6 +612,80 @@ bibliográficos invita exactamente a esta clase de error, y porque las
 comprobaciones que los detectaron fueron sobre todo comprobaciones de rango y
 no pruebas sofisticadas.
 
+## 5.6 La evaluación confirmatoria y su auditoría *post hoc*
+
+`corpus/PROTOCOL.md` quedó congelado el 2026-08-10 con su huella SHA-256
+registrada, se completó con una enmienda fechada antes de tocar la evidencia
+(`corpus/AMENDMENT-01.md`, 2026-08-21) y se ejecutó una sola vez el
+2026-08-22. Sobre 560 pares en 483 revisiones:
+
+| detector | elegibilidad | sensibilidad | especificidad | dispara en |
+|---|---|---|---|---|
+| `rcma` | 1,00 | 0,03 [0,01–0,05] | 1,00 | 1,5 % de 541 |
+| `ottawa` † | 0,89 | 0,11 [0,07–0,15] | 0,98 | 6,2 % de 499 |
+| `barrowman` | 0,33 | 0,04 [0,00–0,11] | 0,94 | 4,8 % de 62 |
+
+† `ottawa` comparte lógica con un desenlace de cambio de conclusión y queda
+marcado como contaminado. El §7 del protocolo exigía sensibilidad y
+especificidad de 0,60 con ambos límites inferiores por encima de 0,50 sobre
+elegibilidad de 0,50, y fijó de antemano que un resultado negativo era
+publicable. El resultado es negativo para los tres.
+
+**El umbral preespecificado de desenlace tenía un defecto propio.** Se fijó
+para reproducir la prevalencia reponderada del 52 %, que pertenecía a la
+población muestreada de 1.825 pares con efecto en ambos extremos y no al
+subconjunto analizado de 560 pares con efectos comparables (donde el 74 % cae
+en el estrato bajo y la prevalencia reconstruida es del 23 %). Un primer
+reanálisis *post hoc* a la prevalencia corregida del 23 %
+(`corpus/06-posthoc-prevalence.R`) deja el veredicto intacto: sensibilidades de
+0,03, 0,16 y 0,07 frente a la meta de 0,60, con tasas de disparo idénticas.
+
+**Una auditoría *post hoc* de seis brazos somete a prueba los artefactos de
+diseño (`corpus/07-posthoc-sensitivity.R`).** Cuatro objeciones adicionales
+aplican al diseño de los 560 pares, y ninguna rescata a ningún detector:
+
+1. *Sesgo de selección del filtro de primer efecto.* Como el 78,2 % de los
+   resúmenes con efectos en ambos extremos reportan dos o más estimaciones
+   combinadas (mediana 3, media 4,38), exigir similitud ≥ 0,80 solo sobre el
+   *primer* efecto selecciona resúmenes no reescritos: el **75,2 % (421/560)**
+   de los pares retenidos llevan exactamente la misma estimación puntual e
+   intervalo, frente al **11,1 % (140/1.265)** de los excluidos (y solo el
+   1,4 % frente al 29,8 % se mueven un 50 % o más en medidas de razón). Al
+   emparejar a través de *todos* los efectos extraídos de ambos resúmenes tras
+   limpiar recuentos de ensayos y participantes del contexto local de cada
+   efecto (**P5**), la muestra crece un 67 % hasta **933 pares en 735
+   revisiones**: las tasas de disparo suben apenas a 3,0 %, 10,7 % y 4,4 %, y
+   las sensibilidades permanecen en **0,050 [0,029–0,074], 0,172 [0,130–0,217]
+   y 0,038 [0,000–0,087]**.
+2. *Dominio estricto de Ottawa y eliminación de circularidad numérica.*
+   Restringir `ottawa` exclusivamente a `RR` y `OR` (`n = 467`, excluyendo 32
+   pares `HR` donde solo su señal de significación podía hablar, **P1**) y
+   eliminar `significance_flipped` y `direction_flipped` de `screen.score` para
+   dejar un puntaje puramente textual (**P2**) arroja sensibilidades de
+   **0,031, 0,159 y 0,037**.
+3. *Eliminación completa del codificador de lenguaje y del umbral.* Definir el
+   evento directamente por un cambio explícito del vocabulario controlado de
+   Cochrane (`certainty_moved`, `no_evidence_flipped` o
+   `no_difference_flipped`, **P3**, prevalencia del 8,6 %) arroja
+   sensibilidades de **0,021 [0,000–0,070], 0,095 [0,021–0,191] y 0,000
+   [0,000–0,000]**.
+4. *Separación entre el techo por ausencia de movimiento y la insensibilidad de
+   los detectores.* En los 560 pares preespecificados, el 45,3 % de los eventos
+   al umbral del 23 % (60,5 % al 52 %; 49,0 % en los 933 pares
+   multi-desenlace) tienen una estimación emparejada idéntica, lo que fija un
+   techo de sensibilidad de 0,40 a 0,55 en esos conjuntos —en parte por
+   actualizaciones sin ensayos nuevos en ese desenlace o movidas por señales
+   cualitativas como nuevos daños [@shojania2007; @ahmadzai2013]—. Al
+   restringir a actualizaciones donde el número de estudios creció de forma
+   documentada (`k_to > k_from`: `n = 99` en **P4**, `n = 230` en **P5b**), el
+   techo teórico supera la meta y sube a **0,731** y **0,624**, pero las
+   sensibilidades en **P5b** siguen siendo **0,030 [0,007–0,061] en `rcma`,
+   0,209 [0,137–0,289] en `ottawa` (especificidad 0,836) y 0,022 [0,000–0,068]
+   en `barrowman`**. Donde la estimación no se mueve, ningún disparador basado
+   solo en ella puede hablar; donde entran ensayos nuevos y sí se mueve, estas
+   tres reglas siguen pasando por alto al menos cuatro de cada cinco cambios
+   editoriales.
+
 # 6. Discusión
 
 Los resultados son de dos clases y no deben leerse como una sola. `barrowman` y
@@ -585,19 +721,33 @@ de omitirla: así una ausencia es un valor en la tabla y no algo que el lector
 tenga que notar.
 
 El resultado de aplicabilidad merece énfasis porque cambia cómo debe leerse la
-única comparación existente. Pattanittum et al. no hallaron que `barrowman` y
-`simulation` no marquen nada porque esos métodos sean insensibles; lo hallaron
-sobre una cohorte seleccionada por la única condición bajo la cual esos
-métodos están definidos. Sobre evidencia tomada como viene, el problema es más
-básico: normalmente ni siquiera pueden interrogarse.
+única comparación existente — y enlaza de forma directa con la disponibilidad
+temporal selectiva de la evidencia [@xing2026]. Bajo el sesgo clásico de retardo
+temporal, los efectos estadísticamente significativos o de mayor magnitud
+suelen difundirse antes mientras que los ensayos nulos o atenuantes llegan
+después, por lo que los metanálisis tempranos ya son desproporcionadamente
+significativos; los patrones temporales no monótonos y las ventanas anómalas
+localizadas violan del mismo modo los supuestos direccionales de pendientes
+acumuladas simples o estadísticos de un solo corte. Pattanittum et al. no
+hallaron que `barrowman` y `simulation` no marquen nada porque esos métodos
+sean insensibles; lo hallaron sobre una cohorte seleccionada por la única
+condición bajo la cual esos métodos están definidos. Sobre evidencia tomada
+como viene, el problema es más básico: normalmente ni siquiera pueden
+interrogarse.
 
-La ruta hacia una afirmación más fuerte es visible y está en parte construida.
-El brazo B adjunta un desenlace que un humano registró, que es justo lo que
-los objetivos operativos del brazo A no son, y alcanza miles de pares en vez de
-diecisiete. Lo que no alcanza, porque las tablas de análisis están tras el muro
-de pago, son los datos por estudio que dos de los cinco detectores necesitan.
-Una evaluación anclada a desenlaces de los cinco necesitaría o bien esas
-tablas, o bien un corpus equivalente con efectos y fechas por estudio.
+La ruta hacia sistemas más sólidos es coherente con la evolución posterior del
+campo. Los sistemas operativos de vigilancia [@chung2012; @ahmadzai2013] y el
+método Ottawa completo descansan en señales cualitativas —nuevos daños,
+ensayos decisivos opuestos u obsolescencia del comparador— que ningún programa
+puede leer de `yi` y `vi`, mientras que las revisiones sistemáticas vivas
+abordan las pruebas repetidas mediante fronteras secuenciales [@higgins2011;
+@wetterslev2008; @simmonds2017]. El brazo B muestra por qué ambos giros estaban
+justificados: incluso sobre 933 actualizaciones emparejadas por desenlace y 230
+con incorporación efectiva de ensayos nuevos, los tres disparadores resumidos
+pasan por alto entre el 80 % y el 97 % de los cambios de conclusión. Lo que el
+brazo B sigue sin alcanzar, porque las tablas de análisis de Cochrane están
+tras muro de pago, es la serie por estudio que `sufficiency_changepoint` y
+`simulation` requieren.
 
 # 7. Limitaciones
 
@@ -609,25 +759,90 @@ muestreadas, sin nada retenido; sus cifras son exploratorias. Sus objetivos de
 evaluación observan el movimiento de la estimación combinada y no ninguna
 decisión, de modo que sus tasas miden concordancia con un criterio declarado.
 Dos de los cinco detectores se apartan de su procedimiento publicado, y ambos
-llevan el nombre de esa desviación. El brazo B alcanza solo la estimación
-combinada, dando soporte a tres detectores y no a cinco; su codificación de
-desenlaces se realizó una vez, por un codificador automático, y su tasa del
-52 % frente a un 9 % publicado sigue sin explicación y se reporta como
-provisional. El criterio de comparabilidad entre estimaciones combinadas es un
-proxy de similitud textual de la identidad del desenlace, no una coincidencia
-verificada.
+quedan nombrados o documentados por ello. El brazo B alcanza solo estimaciones
+combinadas de resumen, dando soporte a tres detectores y no a cinco, y evalúa
+únicamente la mitad cuantitativa de `ottawa`. Su submuestra de calibración de
+120 pares fue codificada en una sola pasada ciega por un modelo de lenguaje
+(Anthropic Claude) sin doble codificación humana; aunque una prueba libre de
+modelos de lenguaje basada en el vocabulario controlado de Cochrane reproduce
+tanto el ~9 % basal de French et al. como el resultado negativo de los tres
+detectores, la adjudicación humana independiente sigue siendo deseable antes de
+tratar las prevalencias reponderadas como estimaciones autónomas. Asimismo, el
+filtro preespecificado de primer efecto selecciona con fuerza resúmenes apenas
+editados (75,2 % de estimaciones idénticas); la ampliación a 933 pares
+multi-desenlace y el subconjunto con crecimiento de estudios (`k_to > k_from`)
+corrigen ese sesgo *post hoc* y no de forma prospectiva.
 
-# 8. Disponibilidad
+La corrida confirmatoria añade tres salvedades de protocolo propias: el umbral
+primario se fijó con la prevalencia de los 1.825 pares muestreados en lugar de
+los 560 analizados; S1 se redujo de 120 a 42 pares tras el filtro de
+comparabilidad; y el ancho de intervalo de 0,40 en `classify()`, así como la
+inclusión inicial de 32 pares `HR` en `ottawa` (separados en **P1**), quedaron
+escritos en el guion de análisis antes de ver resultados pero no en
+`PROTOCOL.md`.
+
+# 8. Disponibilidad de datos y programa
 
 El paquete es público y tiene licencia MIT en
-<https://github.com/jnverbel/staleness>. **Cada cifra de este artículo se
-reproduce con la etiqueta `preprint-v1`**, no con la rama móvil: esa etiqueta es
-el estado exacto aquí descrito, incluido el `corpus/PROTOCOL.md` congelado y sin
-ejecutar. La integración continua está en verde sobre ella en ocho plataformas,
-de R 4.2.3 a R-devel, con 1.176 pruebas del paquete y 35 del corpus. El brazo A lo regenera
+<https://github.com/jnverbel/staleness>, archivado en Zenodo bajo el DOI
+conceptual `10.5281/zenodo.22050351` (`preprint-v1`: `10.5281/zenodo.22050352`;
+`preprint-v2`: `10.5281/zenodo.22057504`). El protocolo preespecificado
+(`corpus/PROTOCOL.md`, SHA-256 `c55593ec5ca8eb27…`), la enmienda fechada
+(`corpus/AMENDMENT-01.md`), el resultado confirmatorio congelado
+(`corpus/data/confirmatory.json`), el reanálisis de prevalencia
+(`corpus/06-posthoc-prevalence.R`) y la auditoría metodológica de seis brazos
+(`corpus/07-posthoc-sensitivity.R`, `corpus/data/posthoc-sensitivity.json`) se
+conservan por separado y son reproducibles desde el repositorio. La integración
+continua corre en ocho plataformas, de R 4.2.3 a R-devel, con 1.413
+comprobaciones del paquete y 38 del corpus. El brazo A lo regenera
 `inst/applicability/applicability.R`, las figuras de calibración
-`inst/calibration/calibration.R`, y el brazo B los tres guiones de `corpus/`.
-La búsqueda fechada en CRAN que respalda la afirmación del §1 está en
-`inst/cran-search/`.
+`inst/calibration/calibration.R`, y el brazo B los guiones de `corpus/`. La
+búsqueda fechada en CRAN que respalda el §1 está en `inst/cran-search/`.
+
+# Declaración de impacto
+
+Las revisiones sistemáticas sustentan guías clínicas y políticas públicas, pero
+decidir cuándo los nuevos ensayos han dejado desactualizada una revisión sigue
+careciendo de disparadores cuantitativos validados. Este estudio entrega la
+primera implementación abierta de las cinco señales estadísticas publicadas
+(1999–2007) y las evalúa sobre metanálisis históricos no preseleccionados y
+6.686 actualizaciones de revisiones Cochrane. Mostramos que dos métodos no
+pueden aplicarse en el 91 % de los cortes históricos, otros dos descansan en
+cantidades algebraicamente inestables o estadísticamente inválidas, y los
+disparadores resumidos omiten al menos cuatro quintas partes de los cambios
+registrados de conclusión, estableciendo un banco abierto para métodos futuros.
+
+# Declaraciones
+
+**Contribuciones de autoría.** Javier Núñez: Conceptualización, Metodología,
+Software, Validación, Análisis formal, Investigación, Curaduría de datos,
+Redacción – borrador original, Redacción – revisión y edición.
+
+**Agradecimientos.** `staleness` se apoya en `metafor` [@viechtbauer2010] para
+la estimación metanalítica y en `metadat` para los conjuntos históricos de
+datos, y el brazo B emplea registros bibliográficos abiertos de Europe PMC.
+
+**Financiación.** Esta investigación no recibió subvención específica de
+ninguna agencia de financiación de los sectores público, comercial ni sin ánimo
+de lucro.
+
+**Conflicto de intereses.** El autor declara no tener ninguno.
+
+**Estándares éticos.** Este estudio analiza datos agregados públicos de
+revisiones sistemáticas y ensayos clínicos publicados; no involucró
+participantes humanos ni animales y no requirió aprobación de comité de ética.
+
+**Declaración sobre inteligencia artificial generativa y tecnologías asistidas
+por IA.** Como se documenta en los §§5.4 y 7, la submuestra de calibración de
+120 pares del brazo B (`corpus/data/coding/codes-claude.json`) se codificó en
+una única pasada ciega sobre `corpus/data/coding/blind.txt` mediante Anthropic
+Claude frente a las tres categorías de @french2005, y se contrastó contra un
+desenlace libre de modelos de lenguaje basado en el vocabulario controlado de
+Cochrane en `corpus/07-posthoc-sensitivity.R`. También se emplearon
+herramientas de IA generativa (Anthropic Claude y Google Gemini) durante la
+ingeniería de software para apoyar la auditoría adversarial de casos borde, la
+redacción de pruebas y la edición de prosa. El autor verificó cada cálculo,
+guion, prueba, cita y afirmación, y asume la responsabilidad exclusiva por la
+integridad del trabajo.
 
 # Referencias

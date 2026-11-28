@@ -190,17 +190,18 @@ test_that("evidence_stream requires dates it can cut yearly", {
   expect_silent(evidence_stream(ma, date = seq(2001, 2003.5, length.out = 6), study_id = seq_along(seq(2001, 2003.5, length.out = 6))))
 })
 
-test_that("rcma and ottawa refuse models on different scales", {
-  # Both read $measure off `prev` to decide which branch to take, and neither
-  # checked that `new_ma` was on the same one. A risk ratio compared against a
-  # mean difference returned a signal of 2.98 and a verdict of out_of_date --
-  # a number with no meaning, presented like every other verdict.
-  prev <- metafor::rma(yi = rep(log(0.5), 4), vi = rep(0.05, 4), measure = "RR")
-  upd  <- metafor::rma(yi = rep(0.40, 4), vi = rep(0.05, 4), measure = "MD")
+test_that("rcma, ottawa and sufficiency_changepoint refuse models on different scales", {
+  # Each two-snapshot detector requires `prev` and `new_ma` to live on the same
+  # measure. Comparing a risk ratio against a mean difference returned a number
+  # with no meaning, presented like every other verdict.
+  prev <- metafor::rma(yi = rep(log(0.5), 6), vi = rep(0.05, 6), measure = "RR")
+  upd  <- metafor::rma(yi = rep(0.40, 6), vi = rep(0.05, 6), measure = "MD")
   expect_error(rcma(prev, upd), "same")
   expect_error(ottawa(prev, upd), "same")
-  same <- metafor::rma(yi = rep(log(0.9), 4), vi = rep(0.05, 4), measure = "RR")
+  expect_error(sufficiency_changepoint(prev, upd), "same")
+  same <- metafor::rma(yi = rep(log(0.9), 6), vi = rep(0.05, 6), measure = "RR")
   expect_silent(rcma(prev, same))
+  expect_silent(sufficiency_changepoint(prev, same))
 })
 
 test_that("ottawa refuses an unknown qualitative signal", {

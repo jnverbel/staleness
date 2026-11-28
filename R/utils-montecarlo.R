@@ -55,7 +55,7 @@ mc_se <- function(successes, draws) {
 #' `FALSE` means the simulation is resolved on this question -- not that the
 #' detector is right.
 #'
-#' @param interval As returned by [mc_interval()].
+#' @param interval As returned by `mc_interval()`.
 #' @param threshold The value the verdict compares against.
 #' @return A single logical, `FALSE` when no interval was computed.
 #' @keywords internal

@@ -24,7 +24,20 @@
 #
 #   Rscript corpus/06-posthoc-prevalence.R
 
+if (!requireNamespace("staleness", quietly = TRUE)) {
+  if (file.exists("DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+    pkgload::load_all(".", quiet = TRUE)
+  } else {
+    stop("this script runs against the staleness package, which is not installed.\n",
+         "  Install first with: R CMD INSTALL .", call. = FALSE)
+  }
+}
 suppressMessages({
+  if ("staleness" %in% loadedNamespaces()) {
+    if (!("package:staleness" %in% search())) attachNamespace("staleness")
+  } else {
+    library(staleness)
+  }
   library(metafor)
   library(jsonlite)
 })

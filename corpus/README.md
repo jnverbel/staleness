@@ -17,8 +17,13 @@ the whole history from metadata already in hand.
 
 ## Run
 
-    python3 01-harvest.py     # -> data/versions.jsonl   (~10 min, 21 requests)
-    python3 02-chains.py      # -> data/pairs.jsonl
+    python3 01-harvest.py              # -> data/versions.jsonl   (~10 min, 21 requests)
+    python3 02-chains.py               # -> data/pairs.jsonl
+    python3 03-screen.py               # -> data/screened.jsonl, data/sample.jsonl
+    python3 04-analyse-coding.py       # stratum-reweighted prevalences (1,825 vs 560)
+    Rscript 05-confirmatory.R --selftest
+    Rscript 06-posthoc-prevalence.R    # -> data/posthoc-prevalence.json
+    Rscript 07-posthoc-sensitivity.R   # -> data/posthoc-sensitivity.json
 
 ## What it produced, 2026-08-10
 
@@ -131,8 +136,9 @@ so the invariant holds by construction.
 
     python3 -m unittest discover -s corpus -p "test_*.py"
 
-35 of them. Unit tests on the parsing run anywhere; invariants over the
-produced files skip when `data/` is absent.
+38 of them. Unit tests on the parsing run anywhere; invariants over the
+produced files (including `data/posthoc-sensitivity.json`) skip when `data/` is
+absent.
 
 Every defect above has a test that fails without its fix, verified by mutation
 rather than assumed:
@@ -185,16 +191,23 @@ discrepancy and it is not a detail. Four explanations, none yet tested:
 3. **Era.** French compared 1998 against 2002. Modern reviews state findings
    per outcome with certainty grades, so there is simply more text in which a
    substantive change can occur.
-4. **One coder, not two.** French used two investigators independently. This
-   was coded once, and the borderline cases went to major more often than not.
+4. **One LLM coder, not two human investigators.** French used two human
+   investigators independently. Here `data/coding/codes-claude.json` was
+   produced in a single blind pass over `data/coding/blind.txt` by a Large
+   Language Model (Anthropic Claude), and borderline template rewrites went to
+   `major` more often than not (41 of the 63 `major` codes carry an explicit
+   GRADE-tier, insufficient-evidence, direction or significance flip; 20 are
+   broad text rewrites with similarity below 0.50).
 
-**This makes human validation more important, not less.** A 52% rate produced
-by a single automated coder, against a published 9% from two humans, is the
-first thing a reviewer will attack — and correctly, because nothing here
-distinguishes "the corpora genuinely differ" from "the coder is liberal". A
-sub-sample coded by a person, or French's own coding as an external standard,
-is what settles it. Until one of those exists, **52% is a working figure and
-not a finding.**
+**This makes human validation — and LLM-free sensitivity checks — essential.**
+In `07-posthoc-sensitivity.R`, replacing the LLM-calibrated threshold with an
+objective outcome read straight off Cochrane's controlled vocabulary
+(`certainty_moved | no_evidence_flipped | no_difference_flipped`) yields an
+event prevalence of **8.6% (48/560)**, matching French's 9%, and all three
+detectors still score at or below 0.10 sensitivity. Even so, `52%` (on the
+1,825-pair sampled pool; `23%` when reweighted to the 560 comparable pairs)
+remains a working figure from an unvalidated automated coder, not an
+adjudicated prevalence finding.
 
 The practical consequence is the opposite of bad news: ~290 expected events in
 560 pairs rather than ~50, which is a well-powered study. It just cannot be

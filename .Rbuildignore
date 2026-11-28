@@ -1,4 +1,8 @@
 ^\.superpowers$
+^\.claude$
+^\.worktrees$
+^CLAUDE\.local\.md$
+^REVIEW\.md$
 ^\.github$
 ^docs$
 ^\.gitignore$
@@ -12,3 +16,4 @@
 ^\.zenodo\.json$
 ^corpus$
 ^preprint$
+^submissions$

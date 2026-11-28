@@ -75,14 +75,15 @@ test_that("the criteria refuse a measure with no treatment effect to compare", {
   expect_equal(rcma(prev, upd)$verdict, "not_applicable")
   expect_match(rcma(prev, upd)$reason, "one group")
 
-  # ottawa is different, and deliberately so: it carries three signals, and
-  # the significance half is still computable here. It answers, but its EFFECT
-  # criterion does not fire and its reason says why -- the same behaviour
-  # already validated on metadat::dat.bangertdrowns2004, where the ratio comes
-  # back NA and ottawa keeps answering on significance alone.
+  # And ottawa declines single-group summaries too. An earlier version of this
+  # test let ottawa answer on significance alone here, by analogy with
+  # dat.bangertdrowns2004 (SMD near zero). The analogy was false: on SMD,
+  # p < 0.04 tests H0: no treatment difference; on PLO/PR/MN/IRLN, rma$pval
+  # tests H0: logit(p) = 0 (p = 0.50), p = 0, mean = 0, or rate = 1 -- none of
+  # which is a treatment comparison.
   o <- ottawa(prev, upd)
+  expect_equal(o$verdict, "not_applicable")
   expect_true(is.na(o$signal))
-  expect_false(o$detail$signal_effect)
   expect_match(o$reason, "one group")
 })
 

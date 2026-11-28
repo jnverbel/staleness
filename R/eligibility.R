@@ -21,10 +21,14 @@
 #'   bounds how far off the count can be.
 #' * `from` and `to` say what "yearly cuts" was actually cutting. A stream
 #'   spanning six years supports a different claim from one spanning forty.
-#' * `measure` decides which detectors can answer at all: [ottawa()]'s effect
-#'   criterion is defined on comparative ratio measures and returns
-#'   `not_applicable` elsewhere, and [rcma()] is undefined for difference
-#'   measures with a prior effect near zero.
+#' * `measure` decides which detectors can answer, and on which signals: both
+#'   [rcma()] and [ottawa()] decline single-group summaries outright with
+#'   `not_applicable`, [ottawa()]'s effect criterion is defined on
+#'   risk-reduction ratios (`RR`, `OR`, `PETO`, `MPRR`, `MPOR`) and difference
+#'   measures away from zero (leaving only its significance and qualitative
+#'   signals on `HR`, `IRR`, `ROM` or near-null differences), and [rcma()]
+#'   returns `not_applicable` for difference measures with a prior effect near
+#'   zero.
 #' * `model`, `test`, `weighted` and `tau2_fixed` are the fit every snapshot is
 #'   refitted under. Fixed effects and REML disagree on the same evidence by
 #'   factors that change verdicts, and the Knapp-Hartung adjustment moves

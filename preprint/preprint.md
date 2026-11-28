@@ -1,86 +1,112 @@
 ---
-title: "Five published signals for updating meta-analyses, applied and evaluated: an exploratory study of when they can be used at all"
-author: |
-  Javier Núñez\
-  \small Independent researcher · ORCID [0009-0003-9770-4986](https://orcid.org/0009-0003-9770-4986) · jnverbel@gmail.com
-date: 2026-08-10
-keywords: [systematic review updating, meta-analysis, evidence synthesis, research methodology, reproducibility]
+title: "Five published signals for updating meta-analyses, applied and evaluated: an exploratory and confirmatory study of when they work and when they can be used at all"
+author:
+  - "Javier Núñez — Independent researcher · ORCID: 0009-0003-9770-4986 · jnverbel@gmail.com"
+date: "27 November 2026"
+keywords: [systematic review updating, meta-analysis, evidence synthesis, living systematic reviews, surveillance signals, reproducibility]
 ---
+
+**Running title:** Updating signals for meta-analyses evaluated
 
 # Abstract
 
-**Background.** Five statistical methods for deciding whether a systematic
-review has gone out of date were published between 1999 and 2007. They have
-been run side by side exactly once, on 80 Cochrane reviews, where two flagged
-nothing and the three that discriminated agreed at Kappa = 0.14. No reusable
-software implementation of any of them appears to exist, so the comparison has
-not been repeated.
+**Background.** Five statistical signals for detecting out-of-date systematic
+reviews were published between 1999 and 2007 and compared side by side once, on
+80 non-significant Cochrane reviews (Kappa = 0.14). No reusable implementation
+existed to repeat or audit that comparison.
 
-**Methods.** We implemented all five in an open-source R package and applied
-them to historical evidence in two arms. Arm A sweeps the 17 meta-analyses in
-the `metadat` collection that carry per-study data and publication years,
-running all five detectors against three operational definitions of the pooled
-estimate having moved. Arm B assembles 6,686 consecutive version pairs
-from the 4,132 Cochrane reviews with more than one version, harvested from
-Europe PMC, and attaches the editorial outcome recorded in each version's
-authors' conclusions, supporting the three detectors that need
-only pooled estimates.
+**Methods.** We implemented all five signals in the open-source R package
+`staleness` and evaluated them in two arms. Arm A (exploratory) replays all five
+across 185 yearly cuts of 17 longitudinal meta-analyses in `metadat`. Arm B
+(confirmatory, under a frozen protocol) tests the three summary-estimate
+detectors across 560 comparable consecutive Cochrane version pairs (from 6,686
+Europe PMC updates) against recorded conclusion changes, followed by a six-arm
+post-hoc audit (933 multi-outcome pairs; 230 with added trials).
 
-**Results.** In Arm A, 168 of 185 cuts (91%) had an already-significant prior
-meta-analysis, so `barrowman` and `simulation` — both of which require a
-non-significant prior — could be asked in only 4 and 5 of the 17 reviews. This
-was invisible to the published comparison because its cohort was selected for
-non-significance. The Ottawa method's effect criterion is a ratio of relative
-risk reductions whose denominator approaches zero as the prior effect
-approaches the null, so it fires on 64% of samples containing no change at all;
-its specificity falls to 0.14 on a null review where the other four hold at
-1.00. The stability half of the sufficiency method is defined as the slope of a
-least-squares fit to the cumulative effect series; that slope has no valid null
-distribution and fired on 209 of 300 samples of unchanging evidence. In Arm B,
-560 pairs carry both a comparable pooled estimate and authors' conclusions at
-each end; an automated screen separates likely conclusion changes 11.3-fold
-across strata. Under a protocol frozen before the evidence was opened, the
-three detectors evaluable from pooled estimates alone fire on 1.5%, 6.2% and
-4.8% of the pairs they answer, against an event prevalence of 23% to 52%
-depending on the labelling; none approaches the pre-specified sensitivity of
-0.60 under either. In 45% of the pairs whose conclusions changed, the pooled
-effect did not move at all, which caps any estimate-based detector at a
-sensitivity of 0.40 to 0.55 on this corpus.
+**Results.** In Arm A, 91% of cuts had an already-significant prior
+meta-analysis, leaving Barrowman's and Sutton's methods undefined in 13 and 12
+of 17 reviews. Ottawa's quantitative ratio divides by prior relative risk
+reduction, diverging near the null and firing on 64% of unchanging null
+simulations (specificity 0.14 on a null review). Mullen's cumulative slope
+lacks a valid null distribution, firing on 209 of 300 unchanging series. In
+Arm B, `rcma`, `ottawa` and `barrowman` fired on 1.5%, 6.2% and 4.8% of answered
+pairs; across pre-specified, prevalence-corrected, language-model-free
+Cochrane-vocabulary (8.6% prevalence) and trial-growth analyses, sensitivity
+never exceeded 0.21 against the 0.60 benchmark.
 
-**Conclusions.** The five divide into two kinds of problem, and the distinction
-matters. Two are simply not defined once the prior meta-analysis is
-significant, which is the case at 91% of cuts here: that is a domain
-restriction rather than a defect, but it means they usually cannot be asked at
-all, and the one published comparison could not see this because its cohort was
-selected for the single condition under which they can. The other two failures
-are defects: one criterion is unstable by construction on exactly the reviews
-its method targets, and one statistic has no valid null distribution. The Arm A findings are
-exploratory, on 17 reviews with no held-out set, scored against operational
-targets that observe the pooled estimate moving rather than what any review
-team did; the Arm B evaluation is confirmatory and pre-specified, and its
-outcome is an automated label with measured error, not adjudicated truth.
-Beyond the individual failures, the corpus bounds the approach itself: nearly
-half of the editorial changes leave no trace in the pooled estimate, so the
-ceiling for this family of detectors sits below the bar that was set for it
-before any of them was run. The software, the sweeps and the corpus are
-reproducible from public sources.
+**Conclusions.** Standalone pooled-estimate triggers fail through domain
+restriction, algebraic instability, invalid null behaviour and insensitivity to
+qualitative or certainty-driven conclusion changes. Software, sweeps and corpus
+are openly reproducible.
+
+**Keywords:** systematic review updating; meta-analysis; living systematic
+reviews; surveillance signals; evidence synthesis; reproducibility.
+
+# Highlights
+
+## What is already known
+
+- Five statistical signals proposed between 1999 and 2007 aim to detect when a
+  meta-analysis has gone out of date from summary or cumulative estimates, and
+  were compared side by side once in 2012 on 80 non-significant Cochrane
+  reviews (Kappa = 0.14).
+- Agency surveillance programmes and consensus updating checklists treat
+  quantitative shifts as one input alongside clinical judgement, emerging harms
+  and certainty of evidence, yet no open software existed to audit how the
+  standalone statistical triggers behave across real update histories.
+
+## What is new
+
+- We provide `staleness`, the first open-source R implementation and
+  backtesting harness for all five published signals, built on `metafor` and
+  separating domain inapplicability from negative verdicts and target
+  circularity.
+- Two signals (`barrowman` and `simulation`) are undefined on 91% of unselected
+  historical cuts because the prior meta-analysis is already significant;
+  Ottawa's risk-reduction ratio diverges near the null (64% false-alarm rate on
+  unchanging null series); and Mullen's cumulative slope has no valid null
+  distribution (69.7% false-alarm rate).
+- In a pre-specified confirmatory evaluation of 560 Cochrane update pairs —
+  reinforced by a six-arm post-hoc audit covering a language-model-free
+  Cochrane-vocabulary outcome (8.6% prevalence), 933 multi-outcome pairs and
+  230 updates with added trials — the three summary-level detectors fire on
+  1.5%–6.2% of pairs and never exceed 0.21 sensitivity.
+
+## Potential impact for Research Synthesis Methods readers
+
+- Review groups and guideline developers should not rely on standalone
+  pooled-estimate triggers to triage reviews for updating; quantitative
+  surveillance must incorporate study and information growth alongside
+  qualitative clinical and GRADE-certainty signals.
+- Methodologists proposing new updating rules gain a reproducible R benchmark
+  suite, longitudinal testbed and open Cochrane update corpus against which
+  candidate signals can be calibrated without look-ahead bias or definitional
+  circularity.
 
 ---
 
 # 1. Introduction
 
-A meta-analysis is a photograph, not a standing fact. About a quarter of
-systematic reviews are out of date within two years of publication and half
-within five and a half [@shojania2007]. Deciding *when* a particular review
-needs updating remains largely a matter of judgement, and the consensus
-checklist for that judgement [@garner2016] treats the pooled estimate as one
-input among several.
+A meta-analysis is a photograph, not a standing fact. Evidence accrues
+gradually and selectively over time — through classical and inverse time-lag
+bias, non-monotone temporal patterns, and localised anomalous windows
+[@xing2026] — and about a quarter of systematic reviews are out of date within
+two years of publication and half within five and a half [@shojania2007]. Deciding *when* a particular review
+needs updating remains largely a matter of judgement: operational agency
+surveillance combines abbreviated searches and clinical expert review with
+quantitative triggers [@chung2012; @ahmadzai2013], the consensus updating
+checklist [@garner2016] treats the pooled estimate as one input among several,
+and living systematic reviews [@elliott2014; @elliott2017] pair continuous
+surveillance with sequential error-control boundaries [@higgins2011;
+@wetterslev2008; @simmonds2017].
 
-Five statistical methods have been proposed to inform the quantitative part of
-that decision, published between 1999 and 2007: recursive cumulative
-meta-analysis [@ioannidis1999], the sufficiency-and-stability indicators
-[@mullen2001], Barrowman's participant-ratio criterion [@barrowman2003], the
-Ottawa method [@shojania2007], and prospective-power simulation [@sutton2007].
+Before those frameworks matured, five standalone statistical signals were
+proposed to inform the quantitative part of that decision, published between
+1999 and 2007: recursive cumulative
+meta-analysis [@ioannidis1999; @ioannidis2001], the sufficiency-and-stability
+indicators [@mullen2001], Barrowman's participant-ratio criterion
+[@barrowman2003], the quantitative half of the Ottawa method [@shojania2007],
+and prospective-power simulation [@sutton2007].
 
 They have been run side by side exactly once. Pattanittum and colleagues
 [@pattanittum2012] applied all five to 80 Cochrane reviews and reported that
@@ -135,9 +161,13 @@ not know. Every figure reported from Arm A is generated and stated on the same
 **Two of the five detectors are not literal reproductions.** The stability half
 of the sufficiency method is replaced by a change-point statistic, for reasons
 given in §5.3, and the substitution is carried in the function's name. The
-simulation detector simulates effects rather than participants, because no
-participant-level data is available. Both departures are measured; neither is
-hidden.
+simulation detector simulates study-level effects rather than individual
+participants, following the conditional-power operationalisation in Appendix S1
+of @pattanittum2012 rather than the full predictive variance of @sutton2007 and
+@higgins2009 (under which epistemic variance around the prior estimate drives
+power towards 1 for large future trials even at an exact null), and declines
+two-study priors where a *t*-distribution with `k - 1` degrees of freedom is
+Cauchy. Both departures are measured; neither is hidden.
 
 **Arm B does not reach the per-study data.** Cochrane full text is behind a
 paywall, and the analysis tables are absent from the openly available full text
@@ -151,10 +181,14 @@ grain available at scale is therefore the pooled estimate, which supports
 ## 3.1 Implementation
 
 All five detectors are implemented in `staleness`, an MIT-licensed R package
-built entirely on `metafor` [@viechtbauer2010] for model fitting. Each detector
-is a pure function with a common signature and returns a verdict, a signal and
-a detail record. A detector that cannot answer returns `not_applicable` rather
-than `current`, so declining to answer is never scored as a correct call.
+built entirely on `metafor` [@viechtbauer2010] for model fitting. Streams of
+time-ordered evidence can be constructed either from a validated study table
+(`validate_stream_data()` and `stream_from_data()`, enforcing explicit
+provenance and dependence checks before fitting) or from an existing `rma.uni`
+model (`evidence_stream()`). Each detector is a pure function with a common
+signature and returns a verdict, a signal and a detail record. A detector that
+cannot answer returns `not_applicable` rather than `current`, so declining to
+answer is never scored as a correct call.
 
 Backtesting refits the meta-analysis at every cut point from the studies
 available at that date, so no detector sees evidence that did not yet exist.
@@ -256,10 +290,10 @@ calibration figure from its original seeds **and reconstructs the statistics
 that were replaced**, so the before-and-after can be re-derived rather than
 taken on trust, and `corpus/` rebuilds Arm B in about ten minutes.
 
-The package carries 1,176 tests and the corpus 35, with mutation testing as the
-standard: for each guard, the code is changed and the test is required to turn
-red. This is reported because it caught errors that reading did not, including
-four in the corpus pipeline described in §5.5.
+The package carries 1,413 test expectations and the corpus 38 tests, with
+mutation testing as the standard: for each guard, the code is changed and the
+test is required to turn red. This is reported because it caught errors that
+reading did not, including four in the corpus pipeline described in §5.5.
 
 # 5. Results
 
@@ -411,11 +445,13 @@ higher rates (0.995 at `k` = 40) and stated that such a study forces `unstable`
 "almost always from about `k` = 25". We could not reproduce those figures. An
 independent reimplementation that agrees with the shipped statistic exactly on
 200 random inputs, and that reproduces the no-outlier control row, returns
-0.44–0.48 at `k` = 40 under every reading of "five standard errors" we tried,
-and saturates near 0.55 even at twenty. The documented table had no generating
-script in the repository, which is why it survived; the figures above do, and
-the qualitative claim — that this is substantially a single-outlier detector at
-the tail — survives with it while the magnitude does not.
+0.44–0.48 at `k` = 40 when the last study is fixed at five standard errors from
+the exact mean (against 0.395 in `persistence.R`, which adds a five-SE shift on
+top of that study's own normal draw), and saturates near 0.55 even at twenty.
+The documented table had no generating script in the repository, which is why
+it survived; the figures above do, and the qualitative claim — that this is
+substantially a single-outlier detector at the tail — survives with it while
+the magnitude does not.
 
 ### A persistence requirement fixes most of it
 
@@ -452,10 +488,13 @@ that can be compared.
 A screen combining text similarity with Cochrane's own controlled vocabulary —
 GRADE certainty tiers, the standardised hedging statements, and the appearance
 or disappearance of "insufficient evidence" — was applied to all pairs, and a
-sample of 120 was drawn stratified across the score range and coded blind
-against the definition of French et al. [@french2005], for whom a changed
-conclusion is one that "alter[s] the substance or meaning of a section or
-alter[s] the interpretation", with style rewrites explicitly excluded.
+sample of 120 was drawn stratified across the score range and coded in a single
+blind pass (`corpus/data/coding/blind.txt`, with no score, flags or stratum
+visible) by a Large Language Model (Anthropic Claude; output archived in
+`corpus/data/coding/codes-claude.json`) against the three-category definition
+of French et al. [@french2005], for whom a changed conclusion is one that
+"alter[s] the substance or meaning of a section or alter[s] the
+interpretation", with style rewrites explicitly excluded.
 
 | Stratum | n | Major | Minor | None | % major (95% CI) |
 |---|---|---|---|---|---|
@@ -468,19 +507,24 @@ remaining pairs. The sample was stratified rather than taken from the top of
 the ranking precisely so that this could be measured: a top-N sample would have
 shown a high rate and said nothing about what the screen misses.
 
-**The resulting rate of 52% is six times the 9% French et al. measured over 254
-updated reviews, and we report it as a working figure rather than a finding.**
-Four explanations are available and none has been tested. The largest is
-probably selection: French's denominator is updated reviews, while ours is
-pairs carrying a comparable quantitative estimate at both ends — a review that
-reports a poolable effect twice has something that can move, and one that says
-"insufficient evidence" throughout does not. Cochrane's restructuring of how
-conclusions are written around 2011 is a second candidate, the greater volume
-of modern per-outcome reporting a third, and a single coder rather than two
-independent human investigators a fourth. Distinguishing "the corpora differ"
-from "the coder is liberal" requires either human coding of a subsample or
-access to the original French coding as an external standard; neither is yet
-available.
+**The resulting rate of 52% (on the 1,825-pair sampled pool; 23% when
+reweighted to the 560 comparable pairs) exceeds the 9% French et al. measured
+over 254 updated reviews, and we report it as a working figure rather than a
+finding.** Four explanations are available, and an objective audit in
+`corpus/07-posthoc-sensitivity.R` bounds the largest two. Selection matters
+first: French's denominator is all updated reviews, whereas the sampled pool
+requires a parseable effect at both ends. Second, Cochrane restructured
+conclusions around GRADE certainty statements from ~2011, and a single LLM
+coder without human double-coding tends to classify broad template rewrites as
+substantive: of the 63 pairs coded `major`, 41 carry an explicit GRADE-tier,
+insufficient-evidence, direction or significance flip, while 20 are broad
+rewrites with text similarity below 0.50. When the LLM coder and threshold are
+dropped altogether in favour of an objective rule requiring an explicit flip in
+Cochrane's controlled vocabulary (`certainty_moved`, `no_evidence_flipped` or
+`no_difference_flipped`), the event rate on the 560 comparable pairs is **8.6%
+(48/560)** — virtually identical to French's 9%. We therefore evaluate the
+detectors below under both ends of that spectrum rather than trusting one
+unvalidated automated coder.
 
 ## 5.5 What the tests caught that reading did not
 
@@ -556,21 +600,49 @@ written after these results were seen, moves nothing that matters: sensitivities
 of 0.03, 0.16 and 0.07 against a bar of 0.60. The firing rates are identical to
 three significant figures, because they never depended on the labelling at all.
 
-**What the corpus says about the approach, rather than about the five.** Among
-the pairs whose conclusions changed, the pooled effect reported in the abstract
-is byte-identical across the two versions in 45% of cases. A detector that can
-only fire when the estimate moves cannot reach those pairs at all, which caps
-its sensitivity at 0.40 under the pre-specified labelling and 0.55 under the
-corrected one — in both cases below the 0.60 that was asked of it before any
-detector was run. The bar was unreachable by construction, and nothing in the
-protocol could have known that, because the fact only becomes visible once the
-corpus exists.
+**A six-arm post-hoc audit tests whether design artefacts explain the
+failure.** Regenerated by `corpus/07-posthoc-sensitivity.R` (archived in
+`corpus/data/posthoc-sensitivity.json`), four distinct objections bite on the
+560-pair run, and none rescues any detector:
 
-This does not rescue the detectors. `rcma` fires 8 times where the estimate
-moved in 139 pairs; the ceiling explains why 0.60 was out of reach, not why
-0.03 was the answer. It does say that the interesting question is no longer how
-to calibrate a threshold on the pooled estimate, but whether the signal is
-there to be read.
+1. *Filter selection bias.* Because 78.2% of abstracts with effects at both
+   ends report two or more pooled estimates (median 3, mean 4.38), matching
+   only the *first* estimate at ≥ 0.80 context similarity selects unrewritten
+   abstracts: **75.2% (421/560)** of retained pairs carry an identical point
+   estimate and interval, against **11.1% (140/1,265)** of excluded pairs (and
+   only 1.4% vs 29.8% move by ≥ 50% on ratio measures). Matching instead across
+   *all* parsed effects in both abstracts after stripping trial and participant
+   counts from each effect's local context (**P5**) expands the sample by 67%
+   to **933 pairs in 735 reviews**: firing rates rise modestly to 3.0%, 10.7%
+   and 4.4%, and sensitivities stay at **0.050 [0.029–0.074], 0.172
+   [0.130–0.217] and 0.038 [0.000–0.087]**.
+2. *Strict Ottawa domain and removal of numerical circularity.* `05-confirmatory.R`
+   passed 32 `HR` pairs to `ottawa()` where only its significance signal can
+   speak, and `03-screen.py` included `significance_flipped` and
+   `direction_flipped` inside `screen.score`. Restricting `ottawa` to `RR` and
+   `OR` (`n = 467`, **P1**) and stripping both numerical flags for a pure-text
+   outcome score (**P2**) yields sensitivities of **0.031, 0.159 and 0.037**.
+3. *Eliminating the LLM coder and threshold altogether.* Scoring against an
+   explicit flip in Cochrane's controlled vocabulary alone (`certainty_moved`,
+   `no_evidence_flipped`, or `no_difference_flipped`, **P3**, 8.6% prevalence)
+   yields sensitivities of **0.021 [0.000–0.070], 0.095 [0.021–0.191] and 0.000
+   [0.000–0.000]**.
+4. *Separating the no-movement ceiling from detector insensitivity.* Within the
+   560 pre-specified pairs, 45.3% of events at the 23% prevalence threshold
+   (60.5% at 52%; 49.0% across the 933 multi-outcome pairs) carry an identical
+   matched estimate, capping any detector that reads that single estimate at a
+   sensitivity of 0.40 to 0.55 on those sets. Part of that ceiling reflects
+   updates where no new trials entered the matched analysis, or where only the
+   qualitative signals of the full Ottawa method (new harms, opposing context
+   [@shojania2007; @ahmadzai2013]) moved the conclusion. Restricting to updates
+   where the parsed study count demonstrably grew (`k_to > k_from`: `n = 99` in
+   **P4**, `n = 230` in **P5b**) lifts the ceiling above the protocol's bar to
+   **0.731** and **0.624** — yet sensitivities in **P5b** remain **0.030
+   [0.007–0.061] for `rcma`, 0.209 [0.137–0.289] for `ottawa` (specificity
+   0.836), and 0.022 [0.000–0.068] for `barrowman`**. Where the estimate stands
+   still, no estimate-only trigger can fire; where new trials enter and the
+   estimate *does* move, these three published rules still miss at least four
+   in five editorial updates.
 
 # 6. Discussion
 
@@ -605,19 +677,30 @@ rather than omitting it, so that an absence is a value in the table instead of
 something a reader has to notice.
 
 The applicability result deserves emphasis because it changes how the one
-existing comparison should be read. Pattanittum et al. did not find that
-`barrowman` and `simulation` flag nothing because those methods are
-insensitive; they found it on a cohort selected for the one condition under
-which those methods are defined. On evidence taken as it comes, the problem is
-more basic: they usually cannot be asked.
+existing comparison should be read — and connects directly to how evidence
+accumulates over time [@xing2026]. Under classical time-lag bias, statistically
+significant or larger effects tend to appear earlier while null or attenuating
+studies arrive later, so early meta-analyses are disproportionately significant
+already; non-monotone temporal patterns and localised anomalous windows
+similarly violate the directional assumptions of simple cumulative slopes or
+single-split statistics. Pattanittum et al. did not find that `barrowman` and
+`simulation` flag nothing because those methods are insensitive; they found it
+on a cohort selected for the one condition under which those methods are
+defined. On evidence taken as it comes, the problem is more basic: they usually
+cannot be asked.
 
-The route to a stronger claim is visible and partly built. Arm B attaches an
-outcome that a human recorded, which is what the operational targets of Arm A
-are not, and it reaches thousands of pairs rather than seventeen. What it
-cannot reach, because the analysis tables are paywalled, is the per-study data
-that two of the five detectors require. An outcome-anchored evaluation of all
-five would need either those tables or an equivalent corpus with per-study
-effects and dates.
+The route to a stronger claim is visible and partly built. Agency surveillance
+systems [@chung2012; @ahmadzai2013] and the full Ottawa method rely heavily on
+qualitative triggers — newly identified harms, opposing pivotal trials, or
+obsolete comparators — that cannot be read from `yi` and `vi`, while living
+systematic reviews address repeated testing directly through sequential
+boundaries [@higgins2011; @wetterslev2008; @simmonds2017]. Arm B shows why
+both shifts away from standalone summary-ratio triggers were warranted: even
+across 933 outcome-matched Cochrane updates and 230 updates with newly added
+trials, the three summary-level triggers miss roughly 80% to 97% of conclusion
+changes. What Arm B still cannot reach, because Cochrane's analysis tables are
+paywalled, is the per-study series that `sufficiency_changepoint` and
+`simulation` require.
 
 # 7. Limitations
 
@@ -627,38 +710,91 @@ Arm A is 17 reviews, selected by data availability rather than sampled, with
 nothing held out; its figures are exploratory. Its evaluation targets observe
 the pooled estimate moving and not any decision, so its rates measure agreement
 with a stated criterion. Two of the five detectors depart from their published
-procedure, and both are named for it. Arm B reaches only the pooled estimate,
-supporting three detectors and not five; its outcome coding was performed once,
-by an automated coder, and its 52% rate against a published 9% remains
-unexplained and is reported as provisional. The comparability criterion for
-pooled estimates is a text-similarity proxy for outcome identity, not a
-verified match.
+procedure, and both are named or documented for it. Arm B reaches only
+abstract-level pooled estimates, supporting three detectors and not five, and
+evaluates only the quantitative half of `ottawa` because qualitative signals
+are unavailable in metadata. Its 120-pair calibration sample was coded in a
+single blind pass by an LLM (Anthropic Claude) without independent human
+double-coding; while an LLM-free sensitivity check using Cochrane's controlled
+vocabulary reproduces both French et al.'s ~9% base rate and the negative
+verdict for all three detectors, human adjudication of the stratified sample
+remains desirable before treating stratum-reweighted prevalences as standalone
+estimates. Likewise, the pre-specified single-effect comparability filter
+strongly selects minimally edited abstracts (75.2% identical estimates); the
+933-pair multi-outcome expansion and study-growth subset (`k_to > k_from`)
+mitigate that selection bias post hoc rather than prospectively.
 
-The confirmatory run adds three of its own. Its outcome threshold was fixed on
-a prevalence belonging to the sampled population rather than to the analysed
-subset, so its per-detector sensitivities are computed against an inflated
-event count and are not measurements; the label-independent firing rates and
-the post-hoc re-analysis are what the negative result rests on. The
-pre-specified S1 collapsed from 120 pairs to the 42 that survive the
-comparability requirement, too few to carry the comparison against a
-human-comparable code that §4 of the protocol intended it for. And the interval
-width separating an inconclusive result from a negative one was chosen while
-writing the analysis script rather than in the protocol; it was fixed before
-any result was seen, but it was not pre-specified, and it decides the label
-each detector carries in §5.6.
+The confirmatory run adds three protocol-level caveats of its own. Its outcome
+threshold was fixed on a prevalence belonging to the 1,825-pair sampled
+population rather than to the 560-pair analysed subset, so its primary
+per-detector sensitivities carry one-directional false-positive label noise;
+the label-independent firing rates and the six-arm post-hoc sensitivity suite
+are what the substantive conclusion rests on. The pre-specified S1 collapsed
+from 120 pairs to 42 after comparability filtering, too few to stand alone. And
+the 0.40 interval width separating an inconclusive result from a negative one
+in `classify()` was written in the analysis script before execution rather than
+in `PROTOCOL.md`, while 32 `HR` pairs entered `ottawa` in the primary script
+before being separated in **P1**.
 
-# 8. Availability
+# 8. Data and Software Availability
 
 The package is public and MIT-licensed at
-<https://github.com/jnverbel/staleness>. **Every figure in this paper is
-reproduced by the tag `preprint-v2`**, not by the moving branch: that tag is
-the exact state described here, including `corpus/PROTOCOL.md`, the dated
-`corpus/AMENDMENT-01.md`, the executed result in `corpus/RESULTS.md` and the
-post-hoc re-analysis kept separate from it. Continuous integration is green on it across eight
-platforms from R 4.2.3 to R-devel, with 1,176 package tests and 35 corpus tests
-passing. Arm A is regenerated by
+<https://github.com/jnverbel/staleness>, archived on Zenodo under concept DOI
+`10.5281/zenodo.22050351` (`preprint-v1`: `10.5281/zenodo.22050352`;
+`preprint-v2`: `10.5281/zenodo.22057504`). The pre-specified protocol
+(`corpus/PROTOCOL.md`, SHA-256 `c55593ec5ca8eb27…`), dated amendment
+(`corpus/AMENDMENT-01.md`), frozen confirmatory output
+(`corpus/data/confirmatory.json`), prevalence re-analysis
+(`corpus/06-posthoc-prevalence.R`) and six-arm methodological audit
+(`corpus/07-posthoc-sensitivity.R`, `corpus/data/posthoc-sensitivity.json`) are
+all kept separate and reproducible from the repository. Continuous integration
+runs across eight platforms from R 4.2.3 to R-devel, with 1,413 package
+expectations and 38 corpus tests passing. Arm A is regenerated by
 `inst/applicability/applicability.R`, the calibration figures by
-`inst/calibration/calibration.R`, and Arm B by the three scripts in `corpus/`.
-The dated CRAN search behind the claim in §1 is in `inst/cran-search/`.
+`inst/calibration/calibration.R`, and Arm B by the scripts in `corpus/`. The
+dated CRAN search behind §1 is in `inst/cran-search/`.
+
+# Impact Statement
+
+Systematic reviews underpin clinical guidelines and public policy, yet deciding
+when new trials have made a review out of date still lacks validated
+quantitative triggers. This study provides the first open-source implementation
+of all five published statistical updating signals (1999–2007) and evaluates
+them across unselected historical meta-analyses and 6,686 Cochrane version
+updates. We show that two methods cannot be applied in 91% of historical cuts,
+two rest on algebraically unstable or statistically invalid quantities, and the
+summary-level triggers miss at least four-fifths of recorded conclusion changes.
+These findings prevent false reassurance from legacy triggers and establish an
+open benchmark for next-generation surveillance methods.
+
+# Declarations
+
+**Author contributions.** Javier Núñez: Conceptualisation, Methodology,
+Software, Validation, Formal analysis, Investigation, Data curation, Writing –
+original draft, Writing – review & editing.
+
+**Acknowledgements.** `staleness` relies on `metafor` [@viechtbauer2010] for
+meta-analytic estimation and `metadat` for curated historical datasets, and Arm
+B draws open bibliometric records from Europe PMC.
+
+**Funding statement.** This research received no specific grant from any
+funding agency in the public, commercial, or not-for-profit sectors.
+
+**Competing interests.** The author declares none.
+
+**Ethical standards.** This study analyses publicly available aggregate data
+from published systematic reviews and clinical trials; no human participants or
+animal subjects were involved and ethics committee approval was not required.
+
+**Declaration of generative AI and AI-assisted technologies.** As documented in
+§5.4 and §7, the 120-pair calibration subsample in Arm B
+(`corpus/data/coding/codes-claude.json`) was coded in a single blind pass over
+`corpus/data/coding/blind.txt` using Anthropic Claude against the three
+categories of @french2005, and validated against an LLM-free controlled-vocabulary
+outcome in `corpus/07-posthoc-sensitivity.R`. Generative AI tools (Anthropic
+Claude and Google Gemini) were also used during software engineering to assist
+with adversarial edge-case auditing, test authoring, and prose editing. The
+author verified every calculation, script, test, citation, and claim, and takes
+sole responsibility for the integrity of the work.
 
 # References

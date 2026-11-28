@@ -4,19 +4,20 @@ This is a new submission.
 
 This is version 0.2.0. Version 0.1.0 was prepared but never submitted: a
 methodological review found five problems of validity before it went out, two
-of which required breaking changes to the interface, so the version was raised
-rather than sending an API that would have to change immediately.
+of which required breaking changes to the interface, and a non-destructive
+tabular constructor (`stream_from_data()` and `validate_stream_data()`) was
+added alongside an explicit `metafor (>= 5.0-1)` floor, so the version was
+raised rather than sending an API that would have to change immediately.
 
 ## Test environments
 
-* macOS 26.6 (arm64), R 4.6.1 — local
+* macOS 27.2.1 (arm64), R 4.6.1 — local
 * macOS latest (arm64), R release — GitHub Actions
 * Windows Server 2022 (ucrt), R release — GitHub Actions
 * Ubuntu 24.04, R devel (4.7.0) — GitHub Actions
 * Ubuntu 24.04, R release (4.6.1) — GitHub Actions
 * Ubuntu 24.04, R 4.5.3, 4.4.3, 4.3.3 and 4.2.3 — GitHub Actions
-* Windows, R 4.6.1 — win-builder (R-release), 2026-08-10
-* Windows, R devel (2026-08-09 r90385 ucrt) — win-builder (R-devel), 2026-08-10
+* Windows, R release & R devel — win-builder (`check_win_release()` / `check_win_devel()`)
 
 ## R CMD check results
 

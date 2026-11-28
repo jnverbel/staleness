@@ -76,6 +76,23 @@ test_that("an unstable RRR ratio is flagged without altering the verdict", {
   expect_false(ottawa(prev2, new2)$detail$effect_unstable)
 })
 
+test_that("ottawa declines single-group summaries, matching rcma", {
+  # On PLO (logit proportion), COR or MN there is no two-arm comparison, so
+  # p < 0.04 only tests whether a single-group summary differs from zero on its
+  # link scale (e.g. proportion != 0.50). Answering out_of_date or current
+  # there manufactured a treatment-updating signal where no treatment effect
+  # exists.
+  for (m in c("PLO", "MN", "COR")) {
+    prev_sg <- metafor::rma(yi = c(0.05, -0.02, 0.01), vi = c(0.1, 0.1, 0.1),
+                            measure = m)
+    upd_sg  <- metafor::rma(yi = c(0.8, 0.9, 0.7, 0.85),
+                            vi = c(0.02, 0.02, 0.02, 0.02), measure = m)
+    v <- ottawa(prev_sg, upd_sg)
+    expect_equal(v$verdict, "not_applicable", info = m)
+    expect_match(v$reason, "summarises one group", info = m)
+  }
+})
+
 test_that("difference measures report the flag as FALSE, not missing", {
   # On difference measures the effect half defers to the rcma rule, which has
   # its own guard, so there is no RRR to be unstable. The field must still be

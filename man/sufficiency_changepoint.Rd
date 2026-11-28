@@ -16,7 +16,11 @@ sufficiency_changepoint(
 \arguments{
 \item{prev}{An \code{rma.uni} object, the meta-analysis as previously published.}
 
-\item{new_ma}{An \code{rma.uni} object refitted with the new evidence included.}
+\item{new_ma}{An \code{rma.uni} object refitted with the new evidence included.
+It must be on the same \code{measure} as \code{prev}. When called directly rather
+than through \code{\link[=evidence_stream]{evidence_stream()}} and \code{\link[=check_currency]{check_currency()}}, the rows inside
+\code{new_ma} must be ordered chronologically: the change-point statistic reads
+splits in input order.}
 
 \item{min_k}{Minimum number of studies in \code{new_ma}. Below this the
 stability test is meaningless: an order-permutation null needs enough

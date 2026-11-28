@@ -11,27 +11,43 @@
 #'
 #' @section How faithfully this follows the published procedure:
 #' The method is set out step by step in Pattanittum et al. (2012), Appendix
-#' S1, and this implementation follows it: the new study's effect is drawn from
-#' a **t** distribution with the prior meta-analysis's pooled effect and
-#' variance; **one** study is simulated, carrying the combined precision of the
-#' recent studies rather than one study per recent study; the updated pooled
-#' effect is tested at 5%; the draw is repeated `B` times; and power **strictly
-#' above** the threshold is the signal, as the source's "Power >80%" reads. The
-#' degrees of freedom are the one parameter the source leaves implicit; they
-#' are taken as the prior study count minus one.
+#' S1, and this implementation follows that operationalisation: the new study's
+#' effect is drawn from a **t** distribution centred on the prior
+#' meta-analysis's pooled effect; **one** study is simulated, carrying the
+#' combined precision of the recent studies rather than one study per recent
+#' study; the updated pooled effect is tested at 5%; the draw is repeated `B`
+#' times; and power **strictly above** the threshold is the signal, as the
+#' source's "Power >80%" reads. The degrees of freedom are the one parameter
+#' the source leaves implicit; they are taken as the prior study count minus
+#' one, and a two-study prior is declined as `"not_applicable"` because at
+#' `df = 1` the *t* distribution is Cauchy, has neither a finite mean nor a
+#' finite variance, and manufactures spurious power even at an exact null
+#' (at `k = 3`, `df = 2` has a finite mean though still infinite variance;
+#' second moments are finite from `k = 4`).
 #'
-#' One deviation is unavoidable and is declared rather than hidden. The source
-#' simulates at the level of **participants** — binomial draws for dichotomous
-#' outcomes, normal draws for continuous ones, from event rates and means
-#' recovered per arm — and then computes an effect from them. This package
-#' never sees participant-level data. It works from `yi` and `vi`, so it
-#' simulates the effect directly, with variance `vi_new + tau^2`. For a study
-#' of any reasonable size the two coincide closely, since the effect estimate
-#' is asymptotically normal about the same mean with the same variance; they
-#' can differ for very small or very sparse studies, where the participant-level
-#' distribution is skewed and the effect-level one is not. An implementation
-#' that wanted the source's exact procedure would need the 2x2 tables, which is
-#' a different package from this one.
+#' Note also how Pattanittum et al.'s operationalisation differs from the
+#' predictive framework of Sutton et al. (2007) and Higgins, Thompson and
+#' Spiegelhalter (2009): in a full predictive simulation the true effect of a
+#' future trial is drawn with variance `prev$se^2 + tau^2` before adding
+#' within-study sampling error `vi_new`, under which a sufficiently large
+#' future study approaches power 1 even when the prior point estimate sits
+#' squarely on the null. Here, following Appendix S1, power is evaluated
+#' conditionally at the prior point estimate `prev$beta` with scale
+#' `sqrt(vi_new + tau^2)`, which preserves nominal silence under an unchanging
+#' null effect and reproduces the low powers reported in the 2012 comparison.
+#'
+#' One further deviation is unavoidable and is declared rather than hidden. The
+#' source simulates at the level of **participants** — binomial draws for
+#' dichotomous outcomes, normal draws for continuous ones, from event rates and
+#' means recovered per arm — and then computes an effect from them. This
+#' package never sees participant-level data. It works from `yi` and `vi`, so
+#' it simulates the effect directly, with variance `vi_new + tau^2`. For a
+#' study of any reasonable size the two coincide closely, since the effect
+#' estimate is asymptotically normal about the same mean with the same
+#' variance; they can differ for very small or very sparse studies, where the
+#' participant-level distribution is skewed and the effect-level one is not. An
+#' implementation that wanted the source's exact procedure would need the 2x2
+#' tables, which is a different package from this one.
 #'
 #' @section Monte Carlo error, reported and never acted on:
 #' Simulated power is estimated from a finite simulation, so it moves with
@@ -119,6 +135,14 @@ simulation <- function(prev, new_evidence, B = 10000, alpha = 0.05,
   k_new  <- new_evidence$k
   yi_prev <- as.numeric(prev$yi)
   vi_prev <- as.numeric(prev$vi)
+  if (length(yi_prev) < 3L) {
+    return(verdict_na(
+      "simulation",
+      paste0("needs at least 3 prior studies; at k = 2 a t distribution ",
+             "with k - 1 degrees of freedom is Cauchy and has no finite ",
+             "mean or variance")
+    ))
+  }
 
   # The published procedure simulates ONE new study carrying the combined size
   # of the recent ones, not one study per recent study, so its variance is the

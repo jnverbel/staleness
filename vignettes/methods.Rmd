@@ -116,8 +116,9 @@ looks plausible and is not.
 
 Two quantitative signals: a change in statistical significance (using
 **p < 0.04**, not the conventional 0.05 — this is the threshold in the
-original method, not a typo), and a change in the pooled effect of at least
-50%, computed the same way `rcma()` computes it. The method is due to Shojania
+original method, not a typo), and a change of at least 50% in the relative
+risk *reduction* for ratio measures, falling back to `rcma()`'s effect ratio
+on difference measures. The method is due to Shojania
 and colleagues' survival analysis of how quickly systematic reviews go out of
 date (*Annals of Internal Medicine*, 2007), the same paper that established
 the headline numbers this package's introduction vignette opens with.
@@ -515,31 +516,34 @@ falsified the original wording.
   a large share of permutations reproduce the observed extreme, so the null is
   diffuse and the test under-fires. A `current` verdict from a short update is
   weak evidence of stability.
-* **A single discordant study, arriving first or last, can carry the
-  statistic — and the threshold is much lower than first reported.** With
-  ordinary sampling noise on the other studies, P(fires) over 400 samples:
+* **A single discordant study arriving last can carry the statistic.** The
+  statistic is a maximum over split points, and the split isolating one study
+  is among them. Measured by `inst/persistence/persistence.R` over 400
+  replicates per cell, against a baseline with no outlier:
 
-  | `k` | no outlier | `D` = 3 SE | `D` = 5 SE | `D` = 10 SE |
-  |---|---|---|---|---|
-  | 20 | 0.050 | 0.175 | 0.625 | 0.660 |
-  | 25 | 0.037 | 0.205 | 0.885 | 0.938 |
-  | 30 | 0.045 | 0.210 | 0.927 | 0.990 |
-  | 40 | 0.052 | 0.240 | 0.995 | 0.993 |
+  | `k` | no outlier | one 5-SE study, last | the same study, mid-series |
+  |---|---|---|---|
+  | 20 | 0.050 | 0.035 | 0.005 |
+  | 30 | 0.052 | 0.207 | 0.003 |
+  | 40 | 0.043 | 0.395 | 0.000 |
 
-  So a **five**-SE discordant study at either end forces `unstable` almost
-  always from about `k = 25` — not "twenty SE from about `k = 35`", which is
-  what the first draft said. That figure came from a noise-free fixture where
-  every other study was byte-identical, which makes the mirror-image ordering
-  an exact tie, inflates the permutation count, and lands in the one corner of
-  the parameter space where the effect looks mild. The same saturation shows
-  in the table: at `D` = 20 SE the rate *falls* back to 0.453 at `k = 20`. A
-  five-SE discordant study is an ordinary occurrence in a real review, so at
-  moderate `k` this detector is substantially a single-outlier detector.
-  Whether that is the right answer is arguable — such a study does move the
-  pooled estimate — but it must not be read as evidence of a trend.
-  `detail$split` separates the two readings and does so reliably: among the
-  firings above it pointed at `k - 1`, the single-study split, in 97–99% of
-  cases.
+  The effect is real, grows with `k`, and is confined to the tail: at 40
+  studies a single discordant final trial forces `unstable` about eight times
+  more often than chance, whereas the same trial in mid-series does
+  essentially nothing because the split isolating it leaves large blocks on
+  both sides. `detail$split` tells the two apart by reporting where the
+  maximum was attained.
+
+  An earlier draft of this vignette reported much higher rates (0.995 at
+  `k` = 40, and "almost always from about `k` = 25") from an unscripted table
+  that could not be reproduced; those figures were withdrawn when
+  `inst/persistence/persistence.R` was added. Requiring a shift to *persist*
+  across at least `r` studies on both sides of the split removes most of the
+  tail sensitivity: averaged across `k` = 20, 30 and 40, `r` = 5 cuts the
+  last-study outlier rate from 0.212 to 0.083 while raising drift power from
+  0.802 to 0.845 and leaving the no-change rate at 0.052. The shipped
+  function retains `r` = 1 rather than adopting a tuning parameter from a
+  single four-regime simulation.
 * **A smooth, strongly monotone variance schedule runs anti-conservative**, to
   about 11% against a nominal 5%, per the calibration table above.
 * **Power falls away under strong between-study heterogeneity.** Against 20
@@ -591,12 +595,19 @@ simulation(prev_sig, new_small, seed = 1)
 
 **What is wrong with it.** In the same published comparison that produced
 the fail-safe-N numbers above, the simulation method flagged **none of the
-80 reviews** as out of date — not one. That is either the sign of an
-extremely conservative method that will almost never generate a false
-alarm, or the sign of a method that is misspecified for the way it was
-applied, and the published literature does not settle which. It is exactly
-the kind of question this package's backtesting engine exists to make
-answerable with data instead of leaving it as a footnote.
+80 reviews** as out of date — not one. That follows directly from how
+Pattanittum et al. (2012, Appendix S1) operationalised Sutton et al. (2007):
+rather than drawing a future trial's true effect from the full predictive
+distribution with epistemic variance `prev$se^2 + tau^2` (Higgins, Thompson
+and Spiegelhalter, 2009) — under which a sufficiently large future trial
+approaches power 1 even when the prior point estimate sits on the null —
+Appendix S1 evaluates conditional power at `prev$beta` using a *t*
+distribution with `k_prev - 1` degrees of freedom scaled by
+`sqrt(vi_new + tau^2)`. On a cohort selected for non-significant priors,
+evaluating conditional power near zero rarely clears 80%. Note also that at
+`k_prev = 2` (`df = 1`) that *t* distribution is Cauchy with no finite mean
+or variance, manufacturing ~18% spurious power on an exact null; `simulation()`
+therefore declines two-study priors as `not_applicable`.
 
 ## Sources
 

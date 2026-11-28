@@ -9,7 +9,7 @@
 \arguments{
 \item{object}{A \code{staleness_backtest}, see \code{\link[=backtest]{backtest()}}.}
 
-\item{...}{Unused; present for S3 consistency with \code{\link[=summary]{summary()}}.}
+\item{...}{Unused; present for S3 consistency with \code{\link[base:summary]{base::summary()}}.}
 }
 \value{
 A data frame, the row-bound output of \code{\link[=calibration]{calibration()}} for each

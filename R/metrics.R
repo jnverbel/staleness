@@ -337,7 +337,7 @@ lead_time <- function(bt, truth = "shift", within = NULL) {
 #' side by side across `shift`, `surprise` and `conclusion`.
 #'
 #' @param object A `staleness_backtest`, see [backtest()].
-#' @param ... Unused; present for S3 consistency with [summary()].
+#' @param ... Unused; present for S3 consistency with [base::summary()].
 #' @return A data frame, the row-bound output of [calibration()] for each
 #'   truth definition.
 #' @examples

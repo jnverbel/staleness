@@ -13,103 +13,155 @@ authors:
 affiliations:
   - name: Independent researcher
     index: 1
-date: 10 August 2026
+date: 27 November 2026
 bibliography: paper.bib
 ---
 
 # Summary
 
-A meta-analysis is a photograph, not a standing fact. About a quarter of
-systematic reviews are out of date within two years of publication and half
-within five and a half [@shojania2007]. Five statistical methods for detecting
-this were published between 1999 and 2007 [@ioannidis1999; @mullen2001;
-@barrowman2003; @shojania2007; @sutton2007], and the only study to run all five
-side by side found that two flagged nothing at all and that the three which did
-discriminate agreed at Kappa = 0.14, essentially chance [@pattanittum2012].
+A meta-analysis is a photograph, not a standing fact. Because studies accrue
+gradually and selectively over time [@xing2026], roughly a quarter of
+systematic reviews go out of date within two years of publication and half
+within five and a half [@shojania2007]. Between 1999 and 2007, five statistical
+methods were proposed to detect when new evidence has rendered a completed
+meta-analysis stale: recursive cumulative meta-analysis [@ioannidis1999;
+@ioannidis2001], sufficiency and stability indicators [@mullen2001],
+Barrowman's participant-ratio rule [@barrowman2003], the quantitative half of
+the Ottawa method [@shojania2007; @mickenautsch2013], and prospective-power
+simulation [@sutton2007].
 
-`staleness` applies those five detectors to an existing meta-analysis and the
-evidence published since, and backtests them against the history of any body of
-evidence, so their sensitivity, specificity and lead time can be measured
-rather than assumed. It performs no literature searching and no screening, and
-fits no models of its own: all estimation is delegated to `metafor`
-[@viechtbauer2010].
+`staleness` is an open-source R package that applies all five detectors to an
+existing meta-analysis and the evidence published since, and backtests them
+chronologically over any longitudinal stream of studies — built either from a
+validated study table via `stream_from_data()` or from an `rma.uni` model via
+`evidence_stream()` — so their domain eligibility, sensitivity, specificity, and
+lead time can be measured rather than assumed. It performs no literature
+searching or study screening [@marshall2019] and fits no models of its own,
+delegating all meta-analytic estimation to `metafor` [@viechtbauer2010].
 
 # Statement of need
 
-Each method was published as a description in a paper, and we could not find a
-reusable implementation of any of them. Searching the metadata of all 24,734
-CRAN packages on 2026-08-09 returns no implementation of the Ottawa method, of
-Barrowman, or of recursive cumulative meta-analysis as an updating diagnostic;
-every hit on those names is a false positive, and each is adjudicated in
-`inst/cran-search/`, which holds the search as a runnable script and a dated
-snapshot. The components exist — `metafor` computes cumulative meta-analyses
-and Rosenthal's fail-safe N, `RTSA` covers trial sequential analysis, and
-`metagear` screens literature, the half of the problem this package does not
-attempt — but nothing assembles them into a decision about whether a review has
-gone out of date.
+Evidence-synthesis methodologists, clinical guideline developers, and review
+surveillance teams [@ahmadzai2013; @garner2016; @elliott2014; @elliott2017]
+periodically face a triage question: given limited capacity, which completed
+reviews have accumulated enough quantitative movement to warrant a formal
+update, and how reliable are published quantitative triggers at answering that
+question? In the only comparative study to run all five statistical signals
+side by side, two flagged zero of 80 Cochrane reviews and the remaining three
+agreed at Kappa = 0.14, indistinguishable from chance [@pattanittum2012].
 
-The claim is *we did not find one*, not *none exists*: the search reads package
-metadata, not source code, and `metafor` matches neither "cumulative
-meta-analysis" nor "fail-safe" in its own metadata while exporting `cumul()`
-and `fsn()`. The consequence is that the comparison question has stayed open. A
-team wanting to know which updating signal to trust must first reimplement five
-methods from prose, and each reimplementation is a fresh opportunity to differ
-from every other.
+That comparison has remained unrepeated for over a decade because each signal
+was published only as prose in a methods paper. Anyone wishing to evaluate a
+published signal — or benchmark a newly proposed rule against the historical
+ones — must first reimplement five procedures from disparate descriptions,
+inviting silent discrepancies in scale handling, edge-case guards, and
+evaluation targets. `staleness` provides a single, auditable measurement
+harness designed around the methodological traps of retrospective evaluation:
+preventing look-ahead bias across historical cuts, separating domain
+inapplicability from negative verdicts, tracking definitional circularity
+between detectors and evaluation criteria, and quantifying lead time ahead of
+eventual shifts.
 
-The package is built around the failure mode such a comparison invites.
-Defining "was this review really out of date?" with the same rule a detector
-uses makes that detector correct by construction, so three evaluation targets
-are implemented, and the one detector–target pair that remains circular is
-named in an exported object, `CONTAMINATED_PAIRS`, whose flag travels on every
-row of the results rather than as a footnote. Lead time — the interval between
-a detector firing and the evidence actually moving — is reported, which no
-methods paper does and which decides whether a signal is useful or merely
-eventually correct. A detector that cannot answer returns `not_applicable`
-rather than `current`, so declining is never scored as a correct call. Every
-snapshot is refit from the studies available at that date, so no detector sees
-evidence that did not yet exist, and cuts too close to the end of the series
-are marked censored and excluded rather than scored against a target that
-cannot be known.
+# State of the field
 
-# Declared substitutions
+We could not find a reusable implementation of any of the five detectors on
+CRAN. A reproducible audit of all 24,734 CRAN package descriptions as of
+2026-08-09 (archived with its runner and per-hit adjudications in
+`inst/cran-search/`) returns no implementation of the Ottawa quantitative
+signals, Barrowman's participant ratio, or recursive cumulative meta-analysis as
+an updating diagnostic; the claim is *we could not find one* rather than *none
+exists* because the search inspects package metadata rather than source code
+(`metafor` itself matches neither "cumulative meta-analysis" nor "fail-safe" in
+its metadata while exporting `cumul()` and `fsn()`). Related R packages solve
+adjacent or underlying pieces of the synthesis workflow: `metafor`
+[@viechtbauer2010] and `meta` fit fixed- and random-effects models and compute
+cumulative meta-analyses (`cumul()`) and fail-safe numbers (`fsn()`, also in
+`fsn`) [@becker2005]; `RTSA` implements trial sequential analysis boundaries for
+type-I error control under repeated testing [@wetterslev2008; @simmonds2017];
+and `metagear` supports title and abstract screening [@marshall2019].
 
-Two detectors are not literal reproductions, and both are named for it.
-`sufficiency_changepoint()` replaces the stability half of the sufficiency
-method [@mullen2001] — described as the slope of a least-squares fit to the
-cumulative effect series — with a change-point statistic assessed against an
-order-permutation null. That slope has no valid null distribution, since a
-cumulative mean is autocorrelated by construction and convergent by the law of
-large numbers, and on simulated evidence containing no change at all it fired
-on 209 of 300 samples. It is still computed and returned as a diagnostic that
-decides nothing. `simulation()` simulates effects rather than participants,
-because the package never sees participant-level data. Both departures, their
-calibration across variance regimes, and the regimes where they lose power are
-measured in the `methods` vignette; `inst/calibration/` regenerates every
-figure from the original seeds and reconstructs the replaced statistics, so the
-before-and-after can be re-derived rather than taken on trust.
+Building `staleness` as a dedicated package on top of `metafor` rather than
+contributing individual functions upstream reflects a clear architectural
+boundary. `metafor` is a general-purpose model-fitting engine operating on a
+single dataset at a time. Evaluating updating triggers requires longitudinal
+stream construction, chronological refitting across censored cut horizons,
+cross-detector agreement matrices, review-clustered bootstrap calibration
+(`pooled_calibration()`), and explicit tracking of target contamination —
+abstractions orthogonal to model estimation that belong in a dedicated
+surveillance and benchmarking layer.
 
-# Scope, and what the numbers mean
+# Software design
 
-Deciding when to update a review is not a statistical question alone. The
-consensus checklist [@garner2016] treats the pooled estimate as one input among
-several, and living systematic reviews [@elliott2014] replace the discrete
-update with continuous surveillance. `staleness` does none of that: it takes
-evidence already found and screened and asks what five published signals say
-about it, so it is not an alternative to those strategies and cannot be
-benchmarked against them.
+Four design choices govern the package's behaviour:
 
-The three evaluation targets are operational choices, not ground truth. All
-observe the pooled estimate moving; none observes what a review team did,
-whether a recommendation changed, or whether anyone was harmed by acting on the
-old estimate. Two share an identical numerator and differ only in which
-standard error divides it, so they are one distance on two scales rather than
-independent checks. A sensitivity reported here means "agreed with a stated
-criterion", not "was right". That bound exists because no published corpus of
-reviews with recorded update decisions exists to score against; building one is
-the obvious next step, and it is not this package.
+1. **Non-destructive tabular contract.** `validate_stream_data()` and
+   `stream_from_data()` validate study tables before any model is fitted,
+   returning structured `stream_data_diagnostic` objects rather than silently
+   dropping incomplete rows, imputing values, or pooling repeated `study_id`
+   entries. When dependence is explicitly permitted (`allow_dependence = TRUE`),
+   a `dependent` flag travels on every downstream calibration and summary row,
+   and `pooled_calibration()` withholds cluster-bootstrap intervals unless
+   explicitly overridden.
+2. **Three-way verdicts and contamination tracking.** A detector whose domain
+   preconditions are unmet (for example, `barrowman()` on an already-significant
+   prior, `ottawa()` or `rcma()` on single-group summaries, or `simulation()`
+   with fewer than three prior studies) returns `not_applicable` with an
+   explicit reason rather than `current`, preventing abstentions from inflating
+   specificity. Three operational evaluation targets (`truth_shift()`,
+   `truth_surprise()`, and `truth_conclusion()`) are provided for `backtest()`,
+   and the detector–target pair that shares algebra (`rcma` against
+   `truth_shift`) is recorded in `CONTAMINATED_PAIRS` and flagged on every
+   output row.
+3. **Declared, calibrated substitutions.** Two published procedures cannot be
+   reproduced literally from study-level summaries without statistical
+   invalidity or unavailable participant tables. `sufficiency_changepoint()`
+   replaces the ordinary-least-squares slope on cumulative means [@mullen2001] —
+   which lacks a valid null distribution and fired on 209 of 300 unchanging
+   simulated series — with a permutation change-point statistic (`max_m |Z_m|`),
+   renaming the function so the substitution is visible at the call site while
+   retaining `detail$slope` as a non-deciding diagnostic. `simulation()`
+   implements the study-level conditional-power operationalisation of
+   @pattanittum2012 (Appendix S1) rather than the participant-level predictive
+   formulation of @sutton2007 and @higgins2009. Both stochastic detectors report
+   Wilson Monte Carlo intervals (`mc_se`, `mc_lo`, `mc_hi`, `near_threshold`)
+   and restore `.Random.seed` on exit.
+4. **Explicit scope boundaries.** Deciding when to update a review involves
+   clinical relevance, emerging harms, and certainty of evidence [@garner2016;
+   @ahmadzai2013]. `staleness` deliberately scores quantitative signals against
+   transparent operational rules, serving as a measuring instrument rather than
+   an automated updating policy.
+
+# Research impact statement
+
+`staleness` directly underpins a companion two-arm methodological investigation
+archived on Zenodo (`10.5281/zenodo.22050351`). Using the reproducible scripts
+bundled in `inst/applicability/` and `inst/calibration/`, the package enabled
+the first unselected longitudinal sweep across 17 historical meta-analyses in
+`metadat` (185 yearly cuts) and a pre-specified confirmatory evaluation across
+6,686 consecutive Cochrane review version pairs from Europe PMC, uncovering why
+two detectors are structurally inapplicable on 91% of historical cuts and why
+the Ottawa risk-reduction ratio becomes unstable near the null. Community
+readiness is enforced through 1,413 `testthat` expectations verified by mutation
+testing, zero warnings or notes under `R CMD check`, three long-form vignettes,
+and continuous integration across macOS, Windows, and Linux from R 4.2 to
+R-devel.
+
+# AI usage disclosure
+
+Generative AI tools — Anthropic Claude (Claude 4 Sonnet and Opus model
+families) and Google Gemini — were used during software development and
+manuscript preparation to assist with adversarial edge-case auditing, unit and
+mutation test scaffolding, documentation copy-editing, and literature
+cross-checking. Every statistical formula, detector implementation, calibration
+seed, test assertion, and sentence in `paper.md` and the package documentation
+was independently inspected, executed against `metafor` and published benchmark
+fixtures, and verified by the author, who assumes full responsibility for the
+software and manuscript.
 
 # Acknowledgements
 
-`staleness` builds entirely on `metafor` [@viechtbauer2010] for model fitting.
+`staleness` relies entirely on `metafor` [@viechtbauer2010] for meta-analytic
+estimation and uses historical datasets curated in `metadat` for vignette
+examples and longitudinal sweeps.
 
 # References

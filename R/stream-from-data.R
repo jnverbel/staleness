@@ -103,7 +103,9 @@ selected_stream_columns <- function(yi, vi, sei, date, study_id, ni,
 #' Checks the complete tabular contract used by [stream_from_data()] without
 #' fitting a model. Invalid rows are reported and are never removed or repaired.
 #'
-#' @param data A data frame containing one effect estimate per row.
+#' @param data A data frame containing one effect estimate per row (at least
+#'   two rows, since a meta-analysis and its snapshots cannot be fitted from
+#'   fewer).
 #' @param yi,study_id Single character strings naming the effect and
 #'   study-identifier columns.
 #' @param date A single character string naming a column of numeric years,
@@ -156,6 +158,30 @@ validate_stream_data <- function(data, yi, vi = NULL, sei = NULL, date,
   )
   x$normalized <- NULL
   x
+}
+
+#' @export
+print.stream_data_diagnostic <- function(x, ...) {
+  cat("<stream_data_diagnostic>\n")
+  cat("  valid  :", x$valid, "\n")
+  cat("  rows   :", x$summary$rows_used, "usable of",
+      x$summary$rows_received, "received\n")
+  cat("  measure:", if (is.character(x$summary$measure) &&
+                         length(x$summary$measure) == 1L &&
+                         !is.na(x$summary$measure)) x$summary$measure else "<invalid>",
+      "\n")
+  if (!is.null(x$summary$outcome)) {
+    cat("  outcome:", as.character(x$summary$outcome), "\n")
+  }
+  cat("  issues :", length(x$errors), "error(s),",
+      length(x$warnings), "warning(s)\n")
+  for (issue in x$errors) {
+    cat("  [error]  ", format_stream_issue(issue), "\n")
+  }
+  for (issue in x$warnings) {
+    cat("  [warning]", format_stream_issue(issue), "\n")
+  }
+  invisible(x)
 }
 
 validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
@@ -242,6 +268,34 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
   ni_available <- 0L
 
   if (length(errors) == 0L) {
+    if (rows_received < 2L) {
+      add_error(
+        "insufficient_rows", "data", seq_len(rows_received),
+        "`data` must contain at least 2 rows to fit a meta-analysis and build an evidence stream."
+      )
+    }
+    if (rows_received == 0L) {
+      if (!(measure %in% supported_stream_measures)) {
+        add_error("measure_unsupported", "measure",
+                  message =
+                  "`measure` is not supported by the tabular metafor route.")
+      }
+      return(new_stream_diagnostic(
+        errors = errors,
+        warnings = warnings,
+        columns = columns,
+        transformations = transformations,
+        summary = list(
+          rows_received = rows_received,
+          rows_used = 0L,
+          measure = measure,
+          outcome = summary_outcome,
+          ni_available = ni_available,
+          dependent = dependent
+        ),
+        normalized = NULL
+      ))
+    }
     yi_values <- data[[yi]]
     yi_numeric <- NULL
     if (!is_stream_numeric_vector(yi_values, rows_received)) {
@@ -456,7 +510,9 @@ validate_and_normalize_stream_data <- function(data, yi, vi = NULL,
 #' fits a meta-analysis with [metafor::rma()], and returns an
 #' [evidence_stream()] with an auditable tabular provenance record.
 #'
-#' @param data A data frame containing one effect estimate per row.
+#' @param data A data frame containing one effect estimate per row (at least
+#'   two rows, since a meta-analysis and its snapshots cannot be fitted from
+#'   fewer).
 #' @param yi,study_id Single character strings naming the effect and
 #'   study-identifier columns.
 #' @param date A single character string naming a column of numeric years,

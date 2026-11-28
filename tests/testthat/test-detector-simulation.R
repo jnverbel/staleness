@@ -15,6 +15,26 @@ test_that("simulation needs at least one recent study", {
   expect_match(v$reason, "no recent studies")
 })
 
+test_that("simulation declines a two-study prior rather than drawing from a Cauchy", {
+  # With k_prev = 2, df = k_prev - 1 = 1 is a Cauchy distribution: neither its
+  # mean nor its variance exists, so under an exact null (theta = 0, p = 1)
+  # extreme tail draws manufactured ~18% simulated power out of pure heavy-tail
+  # noise. Declining at k_prev < 3 keeps an unusable parameterisation from
+  # masquerading as prospective power.
+  prev2 <- metafor::rma(yi = c(-0.01, 0.01), vi = c(0.25, 0.25), method = "FE")
+  new1  <- list(yi = 0, vi = 0.25, k = 1)
+  v2 <- simulation(prev2, new1, B = 500, seed = 1)
+  expect_equal(v2$verdict, "not_applicable")
+  expect_match(v2$reason, "at least 3 prior studies")
+
+  # At k_prev = 3 the mean exists and an exact null stays below threshold.
+  prev3 <- metafor::rma(yi = c(-0.01, 0, 0.01), vi = c(0.25, 0.25, 0.25),
+                        method = "FE")
+  v3 <- simulation(prev3, new1, B = 500, seed = 1)
+  expect_equal(v3$verdict, "current")
+  expect_lt(v3$signal, 0.20)
+})
+
 test_that("simulation is reproducible under a fixed seed", {
   prev <- metafor::rma(yi = c(0.20, 0.10, 0.25, 0.05), vi = rep(0.05, 4),
                        measure = "MD")

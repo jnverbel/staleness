@@ -331,5 +331,47 @@ class TestScreenInvariants(unittest.TestCase):
             self.assertIn((r["review_id"], r["from_version"], r["to_version"]), known)
 
 
+class TestSensitivityAuditInvariants(unittest.TestCase):
+    """Pins the committed post-hoc audit figures so manuscript claims cannot
+    drift from corpus/data/posthoc-sensitivity.json."""
+
+    @classmethod
+    def setUpClass(cls):
+        path = os.path.join(DATA, "posthoc-sensitivity.json")
+        if not os.path.exists(path):
+            raise unittest.SkipTest("posthoc-sensitivity.json absent; run 07-posthoc-sensitivity.R")
+        with open(path) as fh:
+            cls.sens = json.load(fh)
+
+    def test_filter_bias_and_ceiling_figures_are_recorded(self):
+        fa = self.sens["filter_and_ceiling_audit"]
+        self.assertEqual(fa["n_analysed_comparable"], 560)
+        self.assertEqual(fa["n_excluded_by_context_or_measure"], 1265)
+        self.assertAlmostEqual(fa["identical_rate_analysed"], 421 / 560, places=5)
+        self.assertAlmostEqual(fa["identical_rate_excluded"], 140 / 1265, places=5)
+        c23 = fa["ceiling_at_corrected_23pct"]
+        self.assertAlmostEqual(c23["identical_among_events"] + c23["max_sensitivity"], 1.0, places=6)
+        self.assertAlmostEqual(round(c23["identical_among_events"], 3), 0.453)
+
+    def test_strict_ottawa_excludes_hazard_ratios(self):
+        p1 = self.sens["P1_strict_ottawa_domain"]
+        # 560 pairs minus 61 difference measures minus 32 HR = 467 RR/OR pairs
+        self.assertEqual(p1["detectors"]["ottawa"]["n_answered"], 467)
+
+    def test_all_posthoc_arms_remain_negative(self):
+        for arm_key in (
+            "P1_strict_ottawa_domain",
+            "P2_pure_text_score",
+            "P3_cochrane_controlled_vocabulary_no_llm",
+            "P4_documented_study_growth",
+            "P5_multi_outcome_matching",
+            "P5b_multi_outcome_with_study_growth",
+        ):
+            arm = self.sens[arm_key]
+            for det_name, det in arm["detectors"].items():
+                self.assertEqual(det["result"], "negative", f"{arm_key}:{det_name}")
+                self.assertLess(det["sensitivity"], 0.30, f"{arm_key}:{det_name}")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

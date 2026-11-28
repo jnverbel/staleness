@@ -57,27 +57,43 @@ against a threshold of 80\%.
 \section{How faithfully this follows the published procedure}{
 
 The method is set out step by step in Pattanittum et al. (2012), Appendix
-S1, and this implementation follows it: the new study's effect is drawn from
-a \strong{t} distribution with the prior meta-analysis's pooled effect and
-variance; \strong{one} study is simulated, carrying the combined precision of the
-recent studies rather than one study per recent study; the updated pooled
-effect is tested at 5\%; the draw is repeated \code{B} times; and power \strong{strictly
-above} the threshold is the signal, as the source's "Power >80\%" reads. The
-degrees of freedom are the one parameter the source leaves implicit; they
-are taken as the prior study count minus one.
+S1, and this implementation follows that operationalisation: the new study's
+effect is drawn from a \strong{t} distribution centred on the prior
+meta-analysis's pooled effect; \strong{one} study is simulated, carrying the
+combined precision of the recent studies rather than one study per recent
+study; the updated pooled effect is tested at 5\%; the draw is repeated \code{B}
+times; and power \strong{strictly above} the threshold is the signal, as the
+source's "Power >80\%" reads. The degrees of freedom are the one parameter
+the source leaves implicit; they are taken as the prior study count minus
+one, and a two-study prior is declined as \code{"not_applicable"} because at
+\code{df = 1} the \emph{t} distribution is Cauchy, has neither a finite mean nor a
+finite variance, and manufactures spurious power even at an exact null
+(at \code{k = 3}, \code{df = 2} has a finite mean though still infinite variance;
+second moments are finite from \code{k = 4}).
 
-One deviation is unavoidable and is declared rather than hidden. The source
-simulates at the level of \strong{participants} — binomial draws for dichotomous
-outcomes, normal draws for continuous ones, from event rates and means
-recovered per arm — and then computes an effect from them. This package
-never sees participant-level data. It works from \code{yi} and \code{vi}, so it
-simulates the effect directly, with variance \code{vi_new + tau^2}. For a study
-of any reasonable size the two coincide closely, since the effect estimate
-is asymptotically normal about the same mean with the same variance; they
-can differ for very small or very sparse studies, where the participant-level
-distribution is skewed and the effect-level one is not. An implementation
-that wanted the source's exact procedure would need the 2x2 tables, which is
-a different package from this one.
+Note also how Pattanittum et al.'s operationalisation differs from the
+predictive framework of Sutton et al. (2007) and Higgins, Thompson and
+Spiegelhalter (2009): in a full predictive simulation the true effect of a
+future trial is drawn with variance \code{prev$se^2 + tau^2} before adding
+within-study sampling error \code{vi_new}, under which a sufficiently large
+future study approaches power 1 even when the prior point estimate sits
+squarely on the null. Here, following Appendix S1, power is evaluated
+conditionally at the prior point estimate \code{prev$beta} with scale
+\code{sqrt(vi_new + tau^2)}, which preserves nominal silence under an unchanging
+null effect and reproduces the low powers reported in the 2012 comparison.
+
+One further deviation is unavoidable and is declared rather than hidden. The
+source simulates at the level of \strong{participants} — binomial draws for
+dichotomous outcomes, normal draws for continuous ones, from event rates and
+means recovered per arm — and then computes an effect from them. This
+package never sees participant-level data. It works from \code{yi} and \code{vi}, so
+it simulates the effect directly, with variance \code{vi_new + tau^2}. For a
+study of any reasonable size the two coincide closely, since the effect
+estimate is asymptotically normal about the same mean with the same
+variance; they can differ for very small or very sparse studies, where the
+participant-level distribution is skewed and the effect-level one is not. An
+implementation that wanted the source's exact procedure would need the 2x2
+tables, which is a different package from this one.
 }
 
 \section{Monte Carlo error, reported and never acted on}{

@@ -114,16 +114,62 @@ lower bound above 0.50. Nothing here comes near it, and the firing rates are
 identical to three significant figures, because they never depended on the
 labelling.
 
+## Post-hoc methodological audit and sensitivity suite (`07-posthoc-sensitivity.R`)
+
+Four further objections apply to the design of the 560-pair run above, and each
+is measured directly in `07-posthoc-sensitivity.R` (output:
+`data/posthoc-sensitivity.json`) rather than argued away:
+
+1. **Selection bias of the first-effect filter, and audit of the 45% ceiling.**
+   78.2% of abstracts carrying pooled estimates at both ends report two or more
+   effects (median 3, mean 4.38). Taking only the *first* regex match and
+   requiring ≥ 0.80 context similarity retains 560 pairs and excludes 1,265.
+   Because any rewrite that reorders outcomes or updates trial counts ahead of
+   the first number lowers text similarity, **75.2% (421/560) of the retained
+   pairs carry a byte-identical estimate and interval**, against **11.1%
+   (140/1,265)** of the excluded pairs (and only 1.4% vs 29.8% move by ≥ 50% on
+   ratio measures). Within the 560 pairs, 45.3% of events at the 23% prevalence
+   threshold (and 60.5% at the 52% threshold) have an identical estimate,
+   capping sensitivity on *that* subset at 0.547 (and 0.395).
+2. **Numerical circularity in `screen.score` and 32 `HR` pairs in `ottawa`.**
+   `03-screen.py` added `significance_flipped` and `direction_flipped` from the
+   parsed effect into `screen.score`, and `05-confirmatory.R` passed 32 `HR`
+   pairs to `ottawa()` where only its significance half can speak (contrary to
+   `PROTOCOL.md` §2). Restricting `ottawa` to `RR` and `OR` (`n = 467`, **P1**)
+   and stripping both numerical flags from `screen.score` (**P2**) leaves every
+   verdict unchanged: sensitivities 0.031, 0.159 and 0.037, all negative.
+3. **Eliminating the LLM coder and the threshold altogether (**P3**).** The 120
+   calibration pairs in `data/coding/codes-claude.json` were coded in a single
+   blind pass by an LLM (Anthropic Claude) without human double-coding. Defining
+   events instead directly from Cochrane's controlled vocabulary in the
+   conclusions text (`certainty_moved | no_evidence_flipped |
+   no_difference_flipped`) requires neither an LLM nor a prevalence cutoff: the
+   event prevalence drops to **8.6% (48/560)** — matching French et al.'s
+   published 9% — and sensitivities are **0.021 (`rcma`), 0.095 (`ottawa`) and
+   0.000 (`barrowman`)**.
+4. **Recovering multi-outcome matches and requiring study-count growth (**P4,
+   P5, P5b**).** Matching across *all* parsed effects in both abstracts from
+   `versions.jsonl` after stripping trial and participant counts from each
+   effect's local context recovers **933 pairs in 735 reviews** (+67%, **P5**):
+   firing rates move only to 3.0%, 10.7% and 4.4%, with sensitivities 0.050,
+   0.172 and 0.038. Restricting further to updates where the parsed study count
+   explicitly grew (`k_to > k_from`: `n = 99` in **P4**, `n = 230` in **P5b**)
+   raises the theoretical ceiling above the 0.60 bar (**0.731** and **0.624**,
+   showing that estimates do move when new trials enter), yet the three
+   detectors still score **0.030 [0.007–0.061], 0.209 [0.137–0.289] and 0.022
+   [0.000–0.068]** in **P5b** (with `ottawa` specificity falling to 0.836).
+
 ## How to report this
 
-The defensible sentence is not "the sensitivity of `rcma` is 0.03". It is:
+The defensible sentence is not "the sensitivity of `rcma` is 0.03", nor an
+unqualified claim that estimate-based detection is capped at 0.55 everywhere.
+It is:
 
-> On 560 consecutive Cochrane review pairs, the three detectors that can be
-> evaluated from pooled estimates alone fire on 1.5%, 6.2% and 4.8% of the
-> pairs they answer, against an event prevalence of between 23% and 52%
-> depending on the labelling. None approaches the pre-specified threshold for
-> confirmatory utility under either.
-
-That claim is robust to the defect. The per-detector sensitivities should be
-reported with the labelling error attached, or not reported as measurements at
-all.
+> On 560 pre-specified Cochrane version pairs, the three detectors evaluable
+> from pooled estimates alone fire on 1.5%, 6.2% and 4.8% of the pairs they
+> answer, and none approaches the 0.60 sensitivity bar under the pre-specified
+> labelling, the prevalence-corrected labelling, a pure-text score free of
+> numerical flags, or an LLM-free Cochrane controlled-vocabulary outcome (8.6%
+> prevalence). Across 933 multi-outcome matched pairs — and within the 230
+> updates where study counts demonstrably grew and the theoretical ceiling
+> clears 0.62 — sensitivities remain at or below 0.21 for all three methods.

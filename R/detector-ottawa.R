@@ -136,6 +136,14 @@ ottawa <- function(prev, new_ma, alpha = 0.04,
          "and found absent", call. = FALSE)
   }
   sig_change <- match.arg(sig_change)
+  if (is_single_group(prev$measure)) {
+    return(verdict_na(
+      "ottawa",
+      paste0("`", prev$measure, "` summarises one group rather than ",
+             "comparing two; the Ottawa signals are defined on a ",
+             "comparative treatment effect")
+    ))
+  }
 
   was_sig <- prev$pval   < alpha
   is_sig  <- new_ma$pval < alpha

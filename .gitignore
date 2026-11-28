@@ -8,6 +8,12 @@
 Rplots.pdf
 tests/testthat/Rplots.pdf
 .worktrees/
+__pycache__/
+*.pyc
 
-# Notas personales de Claude Code (no publicar)
+# Notas, auditorías internas y paquetes locales de envío (no publicar en repo público)
 CLAUDE.local.md
+.claude/
+REVIEW.md
+docs/
+submissions/

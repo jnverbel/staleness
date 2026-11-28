@@ -1,9 +1,9 @@
 # Preprint
 
-**Published on Zenodo, 2026-08-21: <https://doi.org/10.5281/zenodo.22050352>.**
-CC BY 4.0, and the basis for a submission to *Research Synthesis Methods* or the
-*Journal of Clinical Epidemiology*. `10.5281/zenodo.22050351` is the concept
-DOI, which always resolves to the newest version.
+**Published on Zenodo: concept DOI <https://doi.org/10.5281/zenodo.22050351>**
+(v1, 2026-08-21: `10.5281/zenodo.22050352`; v2, 2026-08-22:
+`10.5281/zenodo.22057504`). CC BY 4.0, and the basis for a submission to
+*Research Synthesis Methods* or the *Journal of Clinical Epidemiology*.
 
 The route there is worth recording, because affiliation decided it twice.
 medRxiv declined this manuscript on 2026-08-11 without reviewing it: it requires

@@ -19,7 +19,17 @@
 * These functions do not search for studies, screen studies, impute values,
   combine mixed outcomes, or apply automatic dependence correction. Repeated
   study identifiers require explicit `allow_dependence = TRUE` and remain
-  marked as dependent.
+  marked as dependent. Tables with fewer than two rows now fail validation
+  upfront with `"insufficient_rows"` rather than reaching `metafor::rma()` or
+  returning an unusable single-study stream, and `stream_data_diagnostic`
+  gains a dedicated `print()` method.
+
+* Three detector boundary guards tightened for cross-method consistency:
+  `ottawa()` now declines single-group summaries (`PLO`, `PR`, `MN`, `COR`, ...)
+  as `"not_applicable"`, matching `rcma()`; `sufficiency_changepoint()` now
+  verifies `check_same_measure(prev, new_ma)`; and `simulation()` declines
+  two-study priors (`k < 3`), where `df = k - 1 = 1` turns the *t* draw into a
+  Cauchy distribution with infinite variance.
 
 ## Breaking: `sufficiency()` is now `sufficiency_changepoint()`
 

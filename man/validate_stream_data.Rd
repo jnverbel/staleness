@@ -18,7 +18,9 @@ validate_stream_data(
 )
 }
 \arguments{
-\item{data}{A data frame containing one effect estimate per row.}
+\item{data}{A data frame containing one effect estimate per row (at least
+two rows, since a meta-analysis and its snapshots cannot be fitted from
+fewer).}
 
 \item{yi, study_id}{Single character strings naming the effect and
 study-identifier columns.}

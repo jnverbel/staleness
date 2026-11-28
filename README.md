@@ -3,7 +3,7 @@
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/jnverbel/staleness/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jnverbel/staleness/actions/workflows/R-CMD-check.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22050352.svg)](https://doi.org/10.5281/zenodo.22050352)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22050351.svg)](https://doi.org/10.5281/zenodo.22050351)
 <!-- badges: end -->
 
 A meta-analysis is a photograph, not a standing fact. Roughly a quarter of
@@ -25,17 +25,21 @@ history and see how they behave.
 held-out historical evidence under a protocol frozen before the evidence was
 opened. On 560 consecutive pairs of Cochrane review versions, the three that
 can be evaluated from pooled estimates alone say `out_of_date` on 1.5%, 6.2%
-and 4.8% of the pairs they answer, while between a quarter and a half of those
-pairs carry a changed conclusion. None comes near the 0.60 sensitivity the
-protocol asked for, under either labelling. The result, including a defect in
-its own outcome definition, is in [`corpus/RESULTS.md`](corpus/RESULTS.md).
+and 4.8% of the pairs they answer, while between 8.6% and 52% of those pairs
+carry a changed conclusion depending on whether the outcome is read off
+Cochrane's controlled vocabulary alone or off the calibrated text screen. None
+comes near the 0.60 sensitivity the protocol asked for under any labelling.
+The result, including a defect in its pre-specified outcome threshold and a
+six-arm post-hoc audit, is in [`corpus/RESULTS.md`](corpus/RESULTS.md).
 
-**And the ceiling turns out to be lower than the bar.** In 45% of the pairs
-whose conclusions changed, the pooled effect reported in the abstract did not
-move at all — not by one decimal. A detector that can only fire when the
-estimate moves therefore tops out at a sensitivity of 0.40 to 0.55 here, below
-the 0.60 asked of it. That is a statement about the idea of reading staleness
-off the pooled estimate, not about these five implementations of it.
+**And even where the estimate can move, the detectors barely stir.** Within the
+560 pre-specified pairs — selected by matching the first reported abstract
+effect, which favours minimally edited abstracts (75.2% carry an identical estimate)
+— 45% of pairs with a changed conclusion show zero movement in that matched
+estimate, capping sensitivity at 0.55 on that set. Expanding post hoc across
+*all* effects in each abstract (`n = 933` pairs) and restricting to updates
+where the study count demonstrably grew (`n = 230`, where the ceiling rises to
+0.62) still leaves all three detectors at or below 0.21 sensitivity.
 
 So this package will not tell you when to update a review, and there is now
 evidence rather than suspicion behind that sentence. What it is for is
@@ -51,12 +55,13 @@ its `Description` never uses the phrase. See `inst/cran-search/README.md`.
 
 `staleness` does two things:
 
-- Applies the five published detectors to decide whether an existing
-  meta-analysis is still current given evidence published since.
+- Applies the five published detectors to an existing meta-analysis and the
+  evidence published since, reporting what each signal says and when it
+  declines to answer.
 - Backtests those detectors against historical evidence, so their
-  sensitivity, specificity and — the metric nobody has reported before —
-  lead time can be measured with data rather than assumed from the
-  methods papers.
+  sensitivity, specificity and — a metric prior evaluations of these five
+  signals have not reported — lead time can be measured with data rather than
+  assumed from the methods papers.
 
 Applying a published method is not the same as endorsing it, and the second
 job keeps finding that out. Where a source's own statistic turns out to be
@@ -99,10 +104,11 @@ record one skew towards the well-curated classics, so the surviving 17 are a
 convenience set whose selection may correlate with what is being measured.
 Which direction, if any, is unknown.
 
-**Nothing is held out.** The 91% figure, `ottawa`'s specificity of 0.14 on a
-null review, the six reviews with no true negatives — all come from those same
-17. The findings are **exploratory**: generated and stated on one body of
-evidence, with no confirmatory set behind them.
+**Only Arm B is held out.** In Arm A — the 91% figure, `ottawa`'s specificity
+of 0.14 on a null review, the six reviews with no true negatives — everything
+comes from those same 17 `metadat` datasets, so Arm A is **exploratory**. Arm B
+was held out behind a frozen protocol (`corpus/PROTOCOL.md`) and tests the
+three pooled-estimate detectors against recorded Cochrane conclusion changes.
 
 **Two of the five are not the published procedure.** `sufficiency_changepoint()`
 substitutes a calibrated statistic for one that could not distinguish change
@@ -257,6 +263,14 @@ outcome — see the scope section above.
 See `vignette("backtesting", package = "staleness")` for the full argument
 and a worked backtest.
 
+## Contributing
+
+Bug reports — including statistical behaviour where a detector fires or stays
+silent unexpectedly — and pull requests are welcome at
+<https://github.com/jnverbel/staleness/issues>. Please see `CONTRIBUTING.md`
+for testing and documentation guidelines and `CODE_OF_CONDUCT.md` for community
+standards.
+
 ## License
 
 MIT. See `LICENSE`.
@@ -266,15 +280,14 @@ MIT. See `LICENSE`.
 The findings are described in a preprint, archived on Zenodo under CC BY 4.0:
 
 > Núñez, J. (2026). *Five published signals for updating meta-analyses, applied
-> and evaluated: an exploratory study of when they can be used at all.* Zenodo.
-> <https://doi.org/10.5281/zenodo.22050352>
+> and evaluated: an exploratory and confirmatory study of when they work and
+> when they can be used at all.* Zenodo.
+> <https://doi.org/10.5281/zenodo.22050351>
 
-**It is a preprint: it has not been peer reviewed.** Every figure in it is
-reproduced by the tag `preprint-v1`, not by the default branch.
-
-`10.5281/zenodo.22050352` is that version. `10.5281/zenodo.22050351` is the
-concept DOI, which always resolves to the newest version — cite the first when
-you mean the text you read, the second when you mean the work.
+**It is a preprint: it has not been peer reviewed.** `10.5281/zenodo.22050351`
+is the concept DOI, which always resolves to the newest version (`preprint-v1`
+is `10.5281/zenodo.22050352`; `preprint-v2`, containing the confirmatory
+evaluation, is `10.5281/zenodo.22057504`).
 
 To cite the software as such — a specific version, or the implementation rather
 than the findings:

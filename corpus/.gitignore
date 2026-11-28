@@ -10,3 +10,4 @@ data/*
 # second form. `git check-ignore` does not catch it once a file is in the index.
 !data/confirmatory.json
 !data/posthoc-prevalence.json
+!data/posthoc-sensitivity.json

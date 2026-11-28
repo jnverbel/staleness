@@ -7,11 +7,12 @@ citHeader(
 bibentry(
   bibtype = "Misc",
   title   = paste("Five published signals for updating meta-analyses, applied and",
-                  "evaluated: an exploratory study of when they can be used at all"),
+                  "evaluated: an exploratory and confirmatory study of when they",
+                  "work and when they can be used at all"),
   author  = person("Javier", "Núñez", email = "jnverbel@gmail.com"),
   year    = "2026",
-  doi     = "10.5281/zenodo.22050352",
-  note    = "Preprint, Zenodo. Not peer reviewed."
+  doi     = "10.5281/zenodo.22050351",
+  note    = "Preprint, Zenodo (concept DOI; v2: 10.5281/zenodo.22057504). Not peer reviewed."
 )
 
 bibentry(

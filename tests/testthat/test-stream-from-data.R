@@ -792,3 +792,75 @@ test_that("default backtest horizon and window are route-equivalent", {
   expect_equal(tabular_bt$window, 3)
   expect_equal(tabular_bt$results, manual_bt$results)
 })
+
+test_that("zero-row and one-row tables fail validation before fitting", {
+  empty <- stream_table()[0L, ]
+  v0 <- validate_stream_data(
+    empty, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  expect_false(v0$valid)
+  expect_equal(v0$summary$rows_received, 0L)
+  expect_equal(v0$summary$rows_used, 0L)
+  expect_true("insufficient_rows" %in% vapply(v0$errors, `[[`, "", "code"))
+
+  e0 <- expect_error(
+    stream_from_data(
+      empty, yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR"
+    ),
+    class = "stream_data_error"
+  )
+  expect_true("insufficient_rows" %in%
+                vapply(e0$diagnostic$errors, `[[`, "", "code"))
+
+  one <- stream_table()[1L, ]
+  v1 <- validate_stream_data(
+    one, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  expect_false(v1$valid)
+  expect_equal(v1$summary$rows_received, 1L)
+  expect_equal(v1$summary$rows_used, 0L)
+  expect_true("insufficient_rows" %in% vapply(v1$errors, `[[`, "", "code"))
+
+  one_bad <- one
+  one_bad$effect <- NA_real_
+  v1_bad <- validate_stream_data(
+    one_bad, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  expect_true(all(c("insufficient_rows", "effect_non_finite") %in%
+                    vapply(v1_bad$errors, `[[`, "", "code")))
+
+  e1 <- expect_error(
+    stream_from_data(
+      one, yi = "effect", vi = "variance", date = "published",
+      study_id = "trial", measure = "RR"
+    ),
+    class = "stream_data_error"
+  )
+  expect_true("insufficient_rows" %in%
+                vapply(e1$diagnostic$errors, `[[`, "", "code"))
+})
+
+test_that("print.stream_data_diagnostic summarises valid and invalid tables cleanly", {
+  d <- stream_table()
+  d$n[2] <- NA_real_
+  ok <- validate_stream_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR", ni = "n", outcome_id = "outcome"
+  )
+  out_ok <- capture.output(ret <- print(ok))
+  expect_identical(ret, ok)
+  expect_true(any(grepl("<stream_data_diagnostic>", out_ok, fixed = TRUE)))
+  expect_true(any(grepl("\\[warning\\]", out_ok)))
+
+  d$variance[1] <- 0
+  bad <- validate_stream_data(
+    d, yi = "effect", vi = "variance", date = "published",
+    study_id = "trial", measure = "RR"
+  )
+  out_bad <- capture.output(print(bad))
+  expect_true(any(grepl("\\[error\\]", out_bad)))
+})
