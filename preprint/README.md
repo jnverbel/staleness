@@ -3,9 +3,10 @@
 **Published on Zenodo: concept DOI <https://doi.org/10.5281/zenodo.22050351>**
 (v1, 2026-08-21: `10.5281/zenodo.22050352`; v2, 2026-08-22:
 `10.5281/zenodo.22057504`; v3, 2026-11-28: `10.5281/zenodo.24635647`; v4, 2026-11-28:
-`10.5281/zenodo.24635718`, with the two figures, the version submitted to
-*Research Synthesis Methods*). CC BY 4.0, and the basis for a submission to
-*Research Synthesis Methods* or the *Journal of Clinical Epidemiology*.
+`10.5281/zenodo.24635718`, with the two figures). CC BY 4.0. Submitted to
+*Research Synthesis Methods* on 2026-11-28; the submitted manuscript differs from
+v4 only in Highlights shortened to the journal's 1,100-character limit, one typo
+fix, and tables moved after the references (`journal-tables.lua`).
 
 The route there is worth recording, because affiliation decided it twice.
 medRxiv declined this manuscript on 2026-08-11 without reviewing it: it requires
