@@ -17,3 +17,5 @@
 ^corpus$
 ^preprint$
 ^submissions$
+^\.agents$
+^Rplots\.pdf$

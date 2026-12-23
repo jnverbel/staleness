@@ -1,9 +1,18 @@
 ## Resubmission
 
-This is a resubmission. In response to the incoming check, the relative link
-`corpus/RESULTS.md` in `README.md`, which pointed to a directory excluded from
-the package build, now points to the file in the public repository by its full
-URL.
+This is a resubmission. In response to the review by Leonie Gamer
+(23 December 2026):
+
+* Single quotes in `DESCRIPTION` are now used only for package, software and
+  API names. They were removed from the function name
+  sufficiency_changepoint() and from the name of the methods vignette.
+* The example in `man/plot.staleness_backtest.Rd` no longer calls `par()`. It
+  saved and restored the graphical parameters without changing any of them, so
+  both lines were removed. No example or vignette changes `par()`, `options()`
+  or the working directory.
+
+An earlier resubmission replaced the relative link `corpus/RESULTS.md` in
+`README.md` with its full URL.
 
 ## Submission
 
@@ -18,7 +27,7 @@ raised rather than sending an API that would have to change immediately.
 
 ## Test environments
 
-* macOS 27.2.1 (arm64), R 4.6.1 — local
+* macOS 27.3 (arm64), R 4.6.1 — local
 * macOS latest (arm64), R release — GitHub Actions
 * Windows Server 2022 (ucrt), R release — GitHub Actions
 * Ubuntu 24.04, R devel (4.7.0) — GitHub Actions

@@ -33,8 +33,6 @@ bcg <- data.frame(
 bt <- backtest(evidence_stream(rma(yi, vi, data = bcg, measure = "RR"),
                                date = bcg$year, study_id = seq_along(bcg$year)))
 
-op <- graphics::par(no.readonly = TRUE)
 plot(bt)
 plot(bt, truth = "conclusion")
-graphics::par(op)
 }
