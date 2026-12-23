@@ -42,8 +42,8 @@ raised rather than sending an API that would have to change immediately.
 The note is `New submission` from the incoming-feasibility check, and it is
 the only one in the resubmitted package: verified on a public repository with a full `--as-cran` run
 including the PDF manual, and on win-builder under both R-release and R-devel.
-Those two logs differ only in timing — tests 229s against 328s — with no
-difference in any check result.
+Both win-builder runs were repeated on this version on 23 December 2026, with
+the same single note and the tests taking 229s and 222s respectively.
 
 That note also lists two words as possibly misspelled in `DESCRIPTION`, and
 both are correct as written:
