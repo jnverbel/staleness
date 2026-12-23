@@ -13,10 +13,10 @@ Description: Implements the five published statistical methods for detecting whe
     where a source's own statistic is invalid, a calibrated substitute is used
     in its place, the original quantity is still reported as a diagnostic, and
     the detector is named for the substitution rather than for the method it
-    departs from - as in 'sufficiency_changepoint()', whose stability half
+    departs from - as in sufficiency_changepoint(), whose stability half
     replaces a regression slope that flagged 209 of 300 samples containing no
     change at all. Every departure is measured and documented in the
-    corresponding help page and in the 'methods' vignette, so that results are
+    corresponding help page and in the methods vignette, so that results are
     not read as a literal reproduction. The backtesting targets are operational
     definitions of the pooled estimate having moved, not recorded decisions by
     review teams, so a reported sensitivity means agreement with a stated
